@@ -1,4 +1,172 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createAudio } from './audio/engine.js';
+import Deck from './components/Deck.jsx';
+import Forest from './components/Forest.jsx';
+import GardenMap from './components/GardenMap.jsx';
+import Hand from './components/Hand.jsx';
+import MuteButton from './components/MuteButton.jsx';
+import ResetButton from './components/ResetButton.jsx';
+import Saying from './components/Saying.jsx';
+import ShareButton from './components/ShareButton.jsx';
+import ZenPoints from './components/ZenPoints.jsx';
+import ZoomControls from './components/ZoomControls.jsx';
+import './components/controls.css';
+import { MUTE_KEY, REVEAL_TIME, TILE_REST } from './config.js';
+import { sayingOf } from './data/sayings.js';
+import { TYPE_BY_ID } from './data/tiles.js';
+import { createDeck } from './game/deck.js';
+import { freshGarden, loadGarden, makeCard, saveGarden } from './game/garden.js';
+import { boundsOf, keyOf, openSlots } from './game/hex.js';
+
+// The tile lands this long after the click that places it (see .tile-drop in map.css), in seconds.
+const LANDING = 0.26;
+// How long a gust keeps a plant moving after it is placed or clicked, in ms.
+const GUST_TIME = 2600;
+
+const audio = createAudio();
+const deck = createDeck();
+
+function readMuted() {
+  try { return localStorage.getItem(MUTE_KEY) === '1'; } catch { return false; }
+}
+
 export default function App() {
+  const [garden, setGarden] = useState(loadGarden);
+  const [muted, setMuted] = useState(readMuted);
+  const [revealing, setRevealing] = useState(false); // the drawn tile is being held up in the middle
+  const [drawn, setDrawn] = useState(false); // a tile has been drawn during this visit
+  const [nudge, setNudge] = useState(false);
+  const [saying, setSaying] = useState(null); // { text, n }
+  const [placed, setPlaced] = useState(null); // key of the tile set down last
+  const [gust, setGust] = useState(null); // key of the tile the wind is in
+  const controller = useRef(null);
+  const clicker = useRef(null);
+  const timers = useRef({});
+  const resting = useRef(new Map()); // tile key -> timer that ends its rest
+  const live = useRef(garden);
+  live.current = garden;
+
+  const { tiles, hand } = garden;
+  const slots = useMemo(() => openSlots(tiles), [tiles]);
+  // The slots count towards the size of the garden, so there is always room to reach them.
+  const bounds = useMemo(() => boundsOf([...tiles, ...slots]), [tiles, slots]);
+
+  useEffect(() => saveGarden(garden), [garden]);
+
+  // ---- Sound
+
+  // Sound may only start from a click, tap or key press, so the first one wakes it.
+  useEffect(() => {
+    audio.setMuted(readMuted());
+    const wake = () => audio.unlock();
+    const events = ['pointerdown', 'pointerup', 'keydown', 'click'];
+    events.forEach((type) => window.addEventListener(type, wake, true));
+    return () => events.forEach((type) => window.removeEventListener(type, wake, true));
+  }, []);
+
+  // Water runs in the background for as long as there is a waterfall in the garden.
+  const hasWaterfall = tiles.some((t) => t.type === 'waterfall');
+  useEffect(() => audio.setStream(hasWaterfall), [hasWaterfall]);
+
+  const toggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    audio.setMuted(next);
+    try { localStorage.setItem(MUTE_KEY, next ? '1' : '0'); } catch { /* storage blocked */ }
+  };
+
+  const after = (name, ms, fn) => {
+    clearTimeout(timers.current[name]);
+    timers.current[name] = setTimeout(fn, ms);
+  };
+  useEffect(() => () => {
+    Object.values(timers.current).forEach(clearTimeout);
+    resting.current.forEach(clearTimeout);
+  }, []);
+
+  // What a tile does when it is set down or clicked: show its saying, make its
+  // sound and, if it is a plant, catch the wind for a moment.
+  const stir = useCallback((tile, delay = 0) => {
+    const key = keyOf(tile.q, tile.r);
+    setSaying((last) => ({ text: sayingOf(tile), n: (last?.n || 0) + 1 }));
+    const sound = TYPE_BY_ID[tile.type].sound;
+    if (sound) after('sound', delay, () => audio.play(sound));
+    if (sound === 'wind') {
+      after('gust-on', delay, () => setGust(key));
+      after('gust-off', delay + GUST_TIME, () => setGust(null));
+    }
+  }, []);
+
+  // ---- The game
+
+  const draw = () => {
+    if (hand) {
+      // One tile at a time: point at the one already in hand.
+      setNudge(true);
+      after('nudge', 420, () => setNudge(false));
+      return;
+    }
+    audio.draw();
+    setGarden((g) => ({ ...g, hand: makeCard(deck.draw()) }));
+    setDrawn(true);
+    setRevealing(true);
+    after('reveal', REVEAL_TIME, () => setRevealing(false));
+  };
+
+  // A tap on the map, reported by the MapController. By the time it arrives,
+  // the Zen Points counter has already seen the click and scored it.
+  const onTap = useCallback(({ tile, slot }) => {
+    const g = live.current;
+    if (slot && g.hand) {
+      const [q, r] = slot.split(',').map(Number);
+      if (g.tiles.some((t) => t.q === q && t.r === r)) return;
+      const set = { q, r, ...g.hand };
+      setGarden({ tiles: [...g.tiles, set], hand: null });
+      setPlaced(slot);
+      setRevealing(false);
+      audio.thump(LANDING);
+      stir(set, 650);
+    } else if (tile) {
+      const found = g.tiles.find((t) => keyOf(t.q, t.r) === tile);
+      if (!found) return;
+      audio.tap();
+      stir(found, 120);
+      // This click scored unless the tile was resting. Either way it now rests,
+      // and until the rest is over clicking it shows the saying without a point.
+      // The mark is what the Zen Points counter looks for (see ZenPoints.jsx).
+      if (!resting.current.has(tile)) {
+        const el = document.querySelector(`[data-tile="${tile}"]`);
+        el?.setAttribute('data-resting', '');
+        resting.current.set(tile, setTimeout(() => {
+          resting.current.delete(tile);
+          document.querySelector(`[data-tile="${tile}"]`)?.removeAttribute('data-resting');
+        }, TILE_REST));
+      }
+    }
+  }, [stir]);
+
+  const reset = () => {
+    Object.values(timers.current).forEach(clearTimeout);
+    resting.current.forEach(clearTimeout);
+    resting.current.clear();
+    document.querySelectorAll('[data-resting]').forEach((el) => el.removeAttribute('data-resting'));
+    setGarden(freshGarden());
+    setPlaced(null);
+    setGust(null);
+    setSaying(null);
+    setRevealing(false);
+    clicker.current?.reset();
+    // Wait for the map to learn the garden's new size before framing it.
+    requestAnimationFrame(() => controller.current?.resetView());
+  };
+
+  const onMilestone = useCallback(() => {
+    // Let the thump of the tile die away before the chimes ring.
+    setTimeout(() => audio.chime(), 700);
+  }, []);
+
+  const getStats = () => ({ tiles: live.current.tiles.length, points: clicker.current?.hits || 0 });
+
   return (
     <div className="app">
       <header className="header">
@@ -6,8 +174,22 @@ export default function App() {
           <div className="brand-hex" />
           <h1>Zen Garden</h1>
         </div>
+        <ZenPoints clickerRef={clicker} onMilestone={onMilestone} />
+        <div className="header-space" />
+        <ShareButton getStats={getStats} />
+        <MuteButton muted={muted} onToggle={toggleMute} />
+        <ResetButton onReset={reset} />
       </header>
-      <main className="main" />
+
+      <main className="main">
+        <Forest />
+        <GardenMap tiles={tiles} slots={slots} hand={hand} bounds={bounds} placed={placed} gust={gust} controllerRef={controller} onTap={onTap} />
+        <ZoomControls controllerRef={controller} />
+        <Deck waiting={!!hand} onDraw={draw} />
+        <Saying saying={saying} />
+        {hand && <Hand card={hand} revealing={revealing} nudge={nudge} old={!drawn} />}
+        {!hand && tiles.length < 4 && <div className="hint">Click the deck to draw a tile</div>}
+      </main>
     </div>
   );
 }
