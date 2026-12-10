@@ -1,0 +1,26 @@
+{
+  "name": "zen-garden",
+  "version": "0.1.0",
+  "description": "A meditative game: draw tiles from the deck and grow a zen garden in a Japanese forest.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/chewy": "^5.2.5",
+    "@fontsource/shippori-mincho": "^5.2.5",
+    "@fontsource/zen-maru-gothic": "^5.2.5",
+    "clicker-js": "^0.1.0",
+    "gsap": "^3.13.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.2"
+  }
+}

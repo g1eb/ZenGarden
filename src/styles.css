@@ -1,0 +1,54 @@
+:root {
+  --ink: #2f3a30;
+  --ink-soft: #55614f;
+  --ink-faint: #7d8672;
+  --paper: #f4eedd;
+  --paper-edge: #d8cdae;
+  --paper-line: #c9bb93;
+  --highlight: #fbf6e6;
+  --gold: #f2c14e;
+  --vermilion: #d9583b;
+  --moss: #6f8f4e;
+  --forest: #1f3a2a;
+  --hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  --display: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', system-ui, sans-serif;
+  --body: 'Zen Maru Gothic', system-ui, sans-serif;
+  --serif: 'Shippori Mincho', 'Hiragino Mincho ProN', Georgia, serif;
+}
+
+html, body, #root { margin: 0; height: 100%; }
+body { background: var(--forest); overscroll-behavior: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---- Layout */
+
+.app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; font-family: var(--body); color: var(--ink); background: var(--forest); overflow: hidden; }
+.header { position: relative; flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--paper); border-bottom: 3px solid var(--paper-edge); z-index: 3; }
+.main { flex: 1; min-height: 0; position: relative; }
+
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-hex { width: 26px; height: 30px; background: var(--moss); clip-path: var(--hex); }
+.brand h1 { margin: 0; font-family: var(--display); font-weight: 900; font-size: 24px; line-height: 1; letter-spacing: .3px; white-space: nowrap; }
+.header-space { flex: 1; }
+
+/* ---- Round header buttons */
+
+.btn-round { position: relative; width: 44px; height: 44px; flex: none; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 2px solid var(--paper-line); background: #fffdf6; color: var(--ink); }
+.btn-round:hover { background: var(--highlight); border-color: var(--ink-faint); }
+.btn-round:active { transform: translateY(1px); }
+.btn-round:focus-visible, .deck:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .header { gap: 6px; padding: 8px 10px; }
+  .brand { gap: 6px; }
+  .brand h1 { font-size: 19px; }
+  .btn-round { width: 40px; height: 40px; }
+}
+@media (max-width: 380px) {
+  .brand-hex { display: none; }
+}
