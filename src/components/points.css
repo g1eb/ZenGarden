@@ -7,6 +7,11 @@
 .zp-unit { font-size: 28px; letter-spacing: 1.5px; -webkit-text-stroke-width: 3px; color: #9fc56a; text-shadow: 1px 1px 0 var(--ink), 2px 2px 0 var(--ink), 3px 3px 0 var(--ink), 4px 4px 0 var(--ink); }
 .zp-plus { position: absolute; right: -6px; top: 60%; font-size: 28px; color: var(--gold); -webkit-text-stroke-width: 3px; opacity: 0; pointer-events: none; }
 
+/* On a desktop the score sits in the middle of the header. */
+@media (min-width: 761px) {
+  .zp { position: absolute; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%) rotate(-5deg); }
+}
+
 /* On phones there is no room for the score beside the title, least of all
    while it jumps and swells, so it hangs just below the header, over the
    garden and beside the zoom buttons, as WikiPoints does. Taps pass through it. */
