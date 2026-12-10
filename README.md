@@ -6,6 +6,7 @@ A small meditative game for [zen-garden.app](https://zen-garden.app/). You start
 
 - **Draw**: click the face-down deck in the top right corner. The tile is held up in the middle for a moment, then waits at the bottom of the screen until it is placed.
 - **Place**: every free spot next to the garden lights up. Click one and the tile drops in with a thump.
+- **Let go**: press Escape, or click the forest, to let go of the tile in hand. A tile drawn from the deck is discarded and another can be drawn; a tile picked up to be moved goes back where it was.
 - **Read**: each tile carries a saying, shown when it is placed and again whenever it is clicked.
 - **Move**: click a tile on the edge of the garden and a Move button appears over it. It picks the tile back up, as if just drawn, to be set down somewhere else. Tiles with a neighbour on every side stay put, and so does a tile that is the only link to another part of the garden. Moving a tile scores nothing.
 - **Score**: one Zen Point (ZP) for each new tile placed, and one for clicking a placed tile, at most once every 30 seconds per tile. Wind chimes ring at 10, 20, 30 points and so on.

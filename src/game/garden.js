@@ -29,8 +29,17 @@ export function loadGarden() {
       tiles.push({ q: t.q, r: t.r, type: t.type, say: t.say, look: t.look });
     }
     if (tiles.length === 0) return freshGarden();
-    // `moved` marks a tile that was picked up from the garden, not drawn from the deck.
-    const hand = validCard(data.hand) ? { type: data.hand.type, say: data.hand.say, look: data.hand.look, ...(data.hand.moved ? { moved: true } : {}) } : null;
+    let hand = null;
+    if (validCard(data.hand)) {
+      hand = { type: data.hand.type, say: data.hand.say, look: data.hand.look };
+      // `moved` marks a tile that was picked up from the garden, not drawn from
+      // the deck, and `from` is the spot it came from, in case it is put back.
+      if (data.hand.moved) {
+        hand.moved = true;
+        const from = data.hand.from;
+        if (from && whole(from.q) && whole(from.r) && !seen.has(keyOf(from.q, from.r))) hand.from = { q: from.q, r: from.r };
+      }
+    }
     return { tiles, hand };
   } catch {
     return freshGarden(); // storage blocked or the saved copy is damaged

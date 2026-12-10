@@ -56,9 +56,14 @@ export default function App() {
 
   useEffect(() => saveGarden(garden), [garden]);
 
+  // Escape closes the About dialog if it is open; otherwise it lets go of the
+  // tile in hand. (The start-over panel handles its own Escape.)
   useEffect(() => {
-    if (!about) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') setAbout(false); };
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      if (about) setAbout(false);
+      else if (!document.querySelector('.reset-ask')) letGoRef.current();
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [about]);
@@ -141,11 +146,50 @@ export default function App() {
     audio.draw();
     setSelected(null);
     setGust(null);
-    setGarden({ tiles: g.tiles.filter((t) => t !== tile), hand: { type: tile.type, say: tile.say, look: tile.look, moved: true } });
+    setGarden({ tiles: g.tiles.filter((t) => t !== tile), hand: { type: tile.type, say: tile.say, look: tile.look, moved: true, from: { q: tile.q, r: tile.r } } });
     holdUp();
   };
   const liftRef = useRef(lift);
   liftRef.current = lift;
+
+  // Start a tile's rest: until it is over, clicking the tile shows its saying
+  // without a point. The mark on the element is what the Zen Points counter
+  // looks for (see ZenPoints.jsx); a tile only just set down is not drawn yet,
+  // so the mark goes on at the next frame.
+  const rest = (key) => {
+    clearTimeout(resting.current.get(key));
+    resting.current.set(key, setTimeout(() => {
+      resting.current.delete(key);
+      document.querySelector(`[data-tile="${key}"]`)?.removeAttribute('data-resting');
+    }, TILE_REST));
+    requestAnimationFrame(() => document.querySelector(`[data-tile="${key}"]`)?.setAttribute('data-resting', ''));
+  };
+
+  // Let go of the tile in hand, on Escape or a click on the forest. A tile
+  // drawn from the deck is discarded, and another can be drawn. A tile that was
+  // picked up to be moved goes back where it came from, as if never touched.
+  const letGo = () => {
+    const g = live.current;
+    if (!g.hand) return;
+    const { type, say, look, moved, from } = g.hand;
+    if (moved) {
+      if (!from || g.tiles.some((t) => t.q === from.q && t.r === from.r)) return; // nowhere to put it back: it stays in hand
+      const key = keyOf(from.q, from.r);
+      setGarden({ tiles: [...g.tiles, { q: from.q, r: from.r, type, say, look }], hand: null });
+      setPlaced(key);
+      audio.thump(LANDING);
+      rest(key); // picking a tile up and putting it down again earns nothing
+    } else {
+      setGarden({ ...g, hand: null });
+      audio.draw();
+    }
+    clearTimeout(timers.current.reveal);
+    setRevealing(false);
+  };
+  const letGoRef = useRef(letGo);
+  letGoRef.current = letGo;
+  const restRef = useRef(rest);
+  restRef.current = rest;
 
   // A tap on the map, reported by the MapController. By the time it arrives,
   // the Zen Points counter has already seen the click and scored it.
@@ -156,8 +200,9 @@ export default function App() {
     } else if (slot && g.hand) {
       const [q, r] = slot.split(',').map(Number);
       if (g.tiles.some((t) => t.q === q && t.r === r)) return;
-      const { type, say, look } = g.hand;
+      const { type, say, look, moved } = g.hand;
       const set = { q, r, type, say, look };
+      if (moved) restRef.current(slot); // a moved tile scores nothing, now or by being clicked straight after
       setGarden({ tiles: [...g.tiles, set], hand: null });
       setPlaced(slot);
       setRevealing(false);
@@ -172,15 +217,9 @@ export default function App() {
       setSelected(!g.hand && canLift(g.tiles, tile) ? tile : null);
       // This click scored unless the tile was resting. Either way it now rests,
       // and until the rest is over clicking it shows the saying without a point.
-      // The mark is what the Zen Points counter looks for (see ZenPoints.jsx).
-      if (!resting.current.has(tile)) {
-        const el = document.querySelector(`[data-tile="${tile}"]`);
-        el?.setAttribute('data-resting', '');
-        resting.current.set(tile, setTimeout(() => {
-          resting.current.delete(tile);
-          document.querySelector(`[data-tile="${tile}"]`)?.removeAttribute('data-resting');
-        }, TILE_REST));
-      }
+      if (!resting.current.has(tile)) restRef.current(tile);
+    } else if (g.hand) {
+      letGoRef.current(); // a tap on the forest lets go of the tile in hand
     } else {
       setSelected(null); // a tap on the forest puts the Move button away
     }
