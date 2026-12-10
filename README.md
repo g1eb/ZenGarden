@@ -7,7 +7,8 @@ A small meditative game for [zen-garden.app](https://zen-garden.app/). You start
 - **Draw**: click the face-down deck in the top right corner. The tile is held up in the middle for a moment, then waits at the bottom of the screen until it is placed.
 - **Place**: every free spot next to the garden lights up. Click one and the tile drops in with a thump.
 - **Read**: each tile carries a saying, shown when it is placed and again whenever it is clicked.
-- **Score**: one Zen Point (ZP) for each tile placed, and one for clicking a placed tile, at most once every 30 seconds per tile. Wind chimes ring at 10, 20, 30 points and so on.
+- **Move**: click a tile on the edge of the garden and a Move button appears over it. It picks the tile back up, as if just drawn, to be set down somewhere else. Tiles with a neighbour on every side stay put, and so does a tile that is the only link to another part of the garden. Moving a tile scores nothing.
+- **Score**: one Zen Point (ZP) for each new tile placed, and one for clicking a placed tile, at most once every 30 seconds per tile. Wind chimes ring at 10, 20, 30 points and so on.
 - **Move around**: drag to pan. Zoom with the mouse wheel, a trackpad or two-finger pinch, the on-screen buttons, or the `+`, `-` and `0` keys. This is the same camera as WikiTown's.
 - **Header**: About, copy or share the link, mute all sound, or start over (which asks first).
 
@@ -15,13 +16,13 @@ The garden, the tile in hand, the score and the mute setting are kept in the bro
 
 ## The deck
 
-There are 24 kinds of tile in three levels of rarity. One deck holds 6 of each common kind, 3 of each uncommon kind and 1 of each rare kind: 82 cards. It is shuffled with the browser's cryptographic random source and dealt from the top; when the last card is drawn a new deck is shuffled, so it never runs out.
+There are 26 kinds of tile in three levels of rarity. One deck holds 6 of each common kind, 3 of each uncommon kind and 1 of each rare kind: 84 cards. It is shuffled with the browser's cryptographic random source and dealt from the top; when the last card is drawn a new deck is shuffled, so it never runs out.
 
 | Rarity | Chance per draw | Tiles |
 |---|---|---|
-| Common | about 59% | raked gravel, raked sand rings, rock in sand, two rocks, mossy rocks, smooth pebbles, ornamental grass, dry streambed |
-| Uncommon | about 33% | black pine, maple, bamboo grove, stone lantern, tsukubai basin, lily pond, pine by the pond, stone pagoda, bridge over the creek |
-| Rare | about 9% (1.2% each) | Buddha statue, tea house, wooden pagoda, shishi-odoshi, koi pond, waterfall, cherry blossom |
+| Common | about 57% | raked gravel, raked sand rings, rock in sand, two rocks, mossy rocks, smooth pebbles, ornamental grass, dry streambed |
+| Uncommon | about 32% | black pine, maple, bamboo grove, stone lantern, tsukubai basin, lily pond, pine by the pond, stone pagoda, bridge over the creek |
+| Rare | about 11% (1.2% each) | Buddha statue, tea house, wooden pagoda, shishi-odoshi, koi pond, waterfall, cherry blossom, neko the cat, shiba inu |
 
 ## Sound
 

@@ -17,7 +17,8 @@ export default function AboutDialog({ onClose }) {
         </p>
         <p>
           Every tile you place earns a Zen Point, and so does stopping to read one again. There is no clock and no
-          goal. Stay for one tile or for a hundred.
+          goal, and nothing is final: a tile on the edge of the garden can be picked up and moved. Stay for one tile or
+          for a hundred.
         </p>
         <p className="fine">
           Your garden is saved in this browser, so it will be here when you come back. The music and every sound are
