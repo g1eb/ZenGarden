@@ -40,6 +40,8 @@
 /* While the map is being dragged, everything on it holds still, so the
    browser only has to move the picture, not redraw it. */
 .garden-map[data-dragging] * { animation-play-state: paused !important; }
+/* Zoomed far out, the tiles' own motion is too small to see, so it rests. */
+.garden-map[data-far] [class^='a-'], .garden-map[data-far] [class*=' a-'] { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
   .tile-pop, .tile-drop, .tile-dust, .slot-hex, [data-slots] { animation: none; }

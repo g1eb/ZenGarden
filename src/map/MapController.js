@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { ZOOM_IN_LIMIT, ZOOM_OUT_LIMIT, ZOOM_STEP } from '../config.js';
+import { FAR_ZOOM, ZOOM_IN_LIMIT, ZOOM_OUT_LIMIT, ZOOM_STEP } from '../config.js';
 import { SIZE } from '../game/hex.js';
 import { D } from './motion.js';
 
@@ -77,6 +77,12 @@ export class MapController {
     const v = this.view;
     const z = this.size;
     this.world.setAttribute('transform', `translate(${z.w / 2} ${z.h / 2}) scale(${v.s}) translate(${-v.fx} ${-v.fy})`);
+    // Seen from far off, the tiles stop moving (see map.css).
+    const far = v.s < FAR_ZOOM;
+    if (far !== this.far) {
+      this.far = far;
+      this.svg.toggleAttribute('data-far', far);
+    }
   }
 
   go(to, duration = 0.75) {

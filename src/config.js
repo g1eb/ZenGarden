@@ -7,6 +7,10 @@ export const ZOOM_IN_LIMIT = 2.4;
 // How much one press of a zoom button or key zooms.
 export const ZOOM_STEP = 1.35;
 
+// Below this zoom the tiles are too small for their motion to be seen, so it is
+// paused: a big garden seen whole costs nothing to keep on screen.
+export const FAR_ZOOM = 0.5;
+
 // How long a tile rests after giving a Zen Point for being clicked, in ms.
 // Clicking it sooner still shows its saying, without the point.
 export const TILE_REST = 30000;
