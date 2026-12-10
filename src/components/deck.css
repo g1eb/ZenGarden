@@ -1,6 +1,6 @@
 /* ---- The deck, top right */
 
-.deck { position: absolute; top: 12px; right: 14px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px 6px; border: none; border-radius: 18px; background: none; font-family: var(--body); color: var(--paper); }
+.deck { position: absolute; top: 12px; right: 14px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 4px 6px 6px; border: none; border-radius: 18px; background: none; font-family: var(--body); color: var(--paper); }
 .deck svg { display: block; overflow: visible; }
 .deck-top { transition: transform .18s cubic-bezier(.3, 1.6, .5, 1); }
 .deck:hover:not(.waiting) .deck-top { transform: translateY(-5px); }
@@ -10,14 +10,15 @@
 
 /* On a desktop the deck is larger: it is the thing clicked most. */
 @media (min-width: 761px) {
-  .deck { top: 14px; right: 18px; padding: 8px 12px 10px; gap: 4px; }
+  .deck { top: 14px; right: 18px; padding: 8px 12px 10px; gap: 12px; }
   .deck svg { width: 136px; height: 156px; }
   .deck-label { font-size: 15.5px; padding: 4px 14px; }
 }
 
 /* With nothing in hand, every so often the deck swells and gives a little
-   shake, to draw the eye. It grows from its top edge, away from its label. */
-.deck:not(.waiting) svg { transform-origin: 50% 6%; animation: deck-attention 11s ease-in-out 6s infinite; }
+   shake about its own middle, to draw the eye. The label stays in front. */
+.deck-label { position: relative; z-index: 1; }
+.deck:not(.waiting) svg { transform-origin: 50% 50%; animation: deck-attention 11s ease-in-out 6s infinite; }
 .deck:hover svg { animation: none; }
 @keyframes deck-attention {
   0%, 84%, 100% { transform: none; }
