@@ -145,6 +145,18 @@ export const SAYINGS = {
     'This moment is brief and lovely, and so are you.',
     'Today a little luck is falling your way.',
   ],
+  neko: [
+    'Find the sunny spot and stay in it a while.',
+    'Luck has curled up beside you today.',
+    'Stretch, yawn, begin again. No hurry.',
+    'You are allowed to do nothing, beautifully.',
+  ],
+  shiba: [
+    'Somebody is always happy to see you.',
+    'Greet today like an old friend at the door.',
+    'Be loyal to what makes your tail wag.',
+    'A short walk fixes more than you would think.',
+  ],
 };
 
 export const sayingOf = (tile) => {

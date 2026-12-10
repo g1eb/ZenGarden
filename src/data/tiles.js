@@ -45,6 +45,8 @@ export const TILE_TYPES = [
   T('koi', 'Koi pond', 'rare', 'moss', 'water'),
   T('waterfall', 'Waterfall', 'rare', 'moss', 'water'),
   T('cherry', 'Cherry blossom', 'rare', 'moss', 'wind'),
+  T('neko', 'Neko the cat', 'rare', 'gravel', 'mew'),
+  T('shiba', 'Shiba Inu', 'rare', 'moss', 'woof'),
 ];
 
 export const TYPE_BY_ID = Object.fromEntries(TILE_TYPES.map((t) => [t.id, t]));

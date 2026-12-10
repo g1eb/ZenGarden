@@ -354,6 +354,31 @@ export function createAudio({ context = null, music = true } = {}) {
     pour.gain.linearRampToValueAtTime(0, t + 1.6);
   }
 
+  // The cat: a small, soft mew, sliding up and back down.
+  function mew() {
+    if (!ready()) return;
+    const t = ctx.currentTime;
+    for (const [mult, gain] of [[1, 0.07], [2, 0.03], [3, 0.012]]) {
+      const voice = tone(620 * mult, t, { gain, attack: 0.05, decay: 0.38, type: 'triangle', send: 0.4 });
+      voice.frequency.setValueAtTime(620 * mult, t);
+      voice.frequency.linearRampToValueAtTime(900 * mult, t + 0.12);
+      voice.frequency.linearRampToValueAtTime(700 * mult, t + 0.4);
+    }
+  }
+
+  // The dog: one gentle, low woof.
+  function woof() {
+    if (!ready()) return;
+    const t = ctx.currentTime;
+    const bark = tone(260, t, { gain: 0.16, attack: 0.012, decay: 0.16, type: 'triangle', send: 0.3 });
+    bark.frequency.setValueAtTime(260, t);
+    bark.frequency.exponentialRampToValueAtTime(140, t + 0.15);
+    const breath = hiss(t, 0.16, { type: 'lowpass', freq: 700, q: 0.8, send: 0.2 });
+    breath.gain.setValueAtTime(0.0001, t);
+    breath.gain.exponentialRampToValueAtTime(0.12, t + 0.015);
+    breath.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+  }
+
   // Running water in the background for as long as the garden has a waterfall.
   function setStream(on) {
     streamOn = on;
@@ -366,7 +391,7 @@ export function createAudio({ context = null, music = true } = {}) {
     if (stream) stream.gain.setTargetAtTime(on ? 0.11 : 0, t, 1.2);
   }
 
-  const SOUNDS = { wind, water, knock };
+  const SOUNDS = { wind, water, knock, mew, woof };
 
   return {
     unlock,
