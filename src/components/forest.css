@@ -1,0 +1,6 @@
+.forest { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+
+/* Glints of light carried down the creek. */
+.creek-flow { animation: creek-flow 6s linear infinite; }
+@keyframes creek-flow { to { stroke-dashoffset: -360; } }
+@media (prefers-reduced-motion: reduce) { .creek-flow { animation: none; } }

@@ -30,14 +30,14 @@
 
 .slot-hex { fill: rgba(255, 253, 240, .22); stroke: rgba(255, 253, 240, .85); stroke-width: 2.5; stroke-dasharray: 7 6; stroke-linejoin: round; animation: slot-in .35s ease-out backwards, slot-breathe 2.4s ease-in-out .35s infinite alternate; }
 @keyframes slot-in { from { transform: scale(.6); opacity: 0; } }
-@keyframes slot-breathe { from { fill-opacity: .55; } to { fill-opacity: 1.5; } }
+@keyframes slot-breathe { from { opacity: .6; } to { opacity: 1; } }
 .slot-ghost { opacity: 0; transform: scale(.93); transition: opacity .15s; pointer-events: none; }
 @media (hover: hover) {
   .slot:hover .slot-hex { fill: rgba(255, 253, 240, .5); stroke: #fff; }
   .slot:hover .slot-ghost { opacity: .62; }
-  /* The preview holds still; only real tiles move. */
-  .slot-ghost [class^='a-'], .slot-ghost [class*=' a-'] { animation: none; }
 }
+/* The preview holds still; only real tiles move. */
+.slot-ghost [class^='a-'], .slot-ghost [class*=' a-'] { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .tile-pop, .tile-drop, .tile-dust, .slot-hex { animation: none; }
