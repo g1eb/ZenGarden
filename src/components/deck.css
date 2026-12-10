@@ -15,9 +15,18 @@
   .deck-label { font-size: 15.5px; padding: 4px 14px; }
 }
 
-/* With nothing in hand, the top tile lifts now and then as an invitation. */
-.deck:not(.waiting) .deck-top { animation: deck-nudge 5s ease-in-out 2s infinite; }
-@keyframes deck-nudge { 0%, 86%, 100% { transform: none; } 91% { transform: translateY(-5px) rotate(-2deg); } 96% { transform: translateY(0) rotate(0); } }
+/* With nothing in hand, every so often the deck swells and gives a little
+   shake, to draw the eye. It grows from its top edge, away from its label. */
+.deck:not(.waiting) svg { transform-origin: 50% 6%; animation: deck-attention 11s ease-in-out 6s infinite; }
+.deck:hover svg { animation: none; }
+@keyframes deck-attention {
+  0%, 84%, 100% { transform: none; }
+  87% { transform: scale(1.25) rotate(-5deg); }
+  89.5% { transform: scale(1.25) rotate(5deg); }
+  92% { transform: scale(1.25) rotate(-4deg); }
+  94.5% { transform: scale(1.25) rotate(3deg); }
+  97% { transform: scale(1.25); }
+}
 
 /* ---- The tile in hand: held up in the middle when drawn, then kept at the bottom */
 
@@ -29,7 +38,11 @@
 .hand-card svg { display: block; overflow: visible; }
 .hand-name { margin-top: 8px; font-family: var(--display); font-weight: 900; font-size: 20px; line-height: 1.15; text-align: center; color: var(--ink); text-wrap: balance; }
 .hand-tip { margin-top: 3px; font-weight: 700; font-size: 14px; color: var(--ink-soft); text-align: center; }
-.hand.held .hand-tip { display: none; }
+.hand-esc { margin-top: 5px; font-weight: 500; font-size: 12.5px; color: var(--ink-faint); text-align: center; }
+.hand-esc kbd { font: 700 11.5px var(--body); background: #fffdf6; border: 1.5px solid var(--paper-line); border-radius: 6px; padding: 1px 5px; }
+.hand.held .hand-tip, .hand.held .hand-esc { display: none; }
+/* No Escape key on a touch screen; a tap on the forest does the same. */
+@media (hover: none) { .hand-esc { display: none; } }
 /* A shake when the deck is clicked with a tile still in hand. */
 .hand.nudge .hand-card { animation: hand-nudge .4s ease-in-out; }
 @keyframes hand-nudge { 20% { transform: translateX(-9px) rotate(-3deg); } 50% { transform: translateX(8px) rotate(3deg); } 80% { transform: translateX(-4px); } }
@@ -46,5 +59,5 @@
   .hand.held { top: calc(100% - 76px); transform: translate(-50%, -50%) scale(.5); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .deck .deck-top, .hand-card, .hint { animation: none !important; }
+  .deck svg, .hand-card, .hint { animation: none !important; }
 }
