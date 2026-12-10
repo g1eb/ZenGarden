@@ -1,0 +1,64 @@
+/* Idle motion for the tile drawings in data/art.js. Each drawing sets its own
+   pace with --d (seconds per cycle) and --delay; none of it runs when the
+   visitor prefers reduced motion. */
+
+[class^='a-'], [class*=' a-'] { transform-box: fill-box; }
+
+/* Plants in the wind: rock about the foot. */
+.a-sway { transform-origin: 50% 100%; animation: a-sway var(--d, 4s) ease-in-out var(--delay, 0s) infinite alternate; }
+@keyframes a-sway { from { transform: rotate(calc(var(--turn, 1.6deg) * -1)); } to { transform: rotate(var(--turn, 1.6deg)); } }
+.a-slow { --turn: 1.2deg; }
+/* A gust: for a moment after a windy tile is placed or clicked, it moves more and faster. */
+.gust .a-sway { animation-duration: .9s; --turn: 5deg; }
+.gust .a-slow { --turn: 3deg; }
+
+/* Lily pads riding the water. */
+.a-bob { animation: a-bob var(--d, 5s) ease-in-out var(--delay, 0s) infinite alternate; }
+@keyframes a-bob { from { transform: translate(-.8px, -.5px); } to { transform: translate(.8px, .6px); } }
+
+/* Falling water: dashes sliding along the line. */
+.a-fall { stroke-dasharray: 5 5; animation: a-fall .9s linear var(--delay, 0s) infinite; }
+@keyframes a-fall { to { stroke-dashoffset: -10; } }
+.a-foam { transform-origin: 50% 50%; animation: a-foam 1.4s ease-in-out var(--delay, 0s) infinite alternate; }
+@keyframes a-foam { from { transform: scale(.7); opacity: .55; } to { transform: scale(1.15); opacity: .95; } }
+
+/* A ring spreading across a pond. */
+.a-ripple { transform-origin: 50% 50%; animation: a-ripple 3.2s ease-out var(--delay, 0s) infinite; }
+@keyframes a-ripple { from { transform: scale(.2); opacity: .9; } to { transform: scale(1.5); opacity: 0; } }
+
+/* Koi circling. The fish are drawn out from the centre of their pond, which is
+   the origin of the group, so the turn is about that point, not the group's box. */
+.a-orbit { transform-box: view-box; transform-origin: 0 0; animation: a-orbit var(--d, 18s) linear var(--delay, 0s) infinite; }
+.a-orbit.a-back { animation-direction: reverse; }
+@keyframes a-orbit { to { transform: rotate(360deg); } }
+
+/* Lantern light and the lamp in the tea house. */
+.a-glow { animation: a-glow 2.6s ease-in-out infinite alternate; }
+@keyframes a-glow { from { opacity: .7; } to { opacity: 1; } }
+
+/* Petals and leaves coming down. */
+.a-petal { animation: a-petal var(--d, 5s) linear var(--delay, 0s) infinite; }
+@keyframes a-petal {
+  0% { transform: translate(0, 0) rotate(0); opacity: 0; }
+  12% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translate(var(--drift, 8px), 40px) rotate(260deg); opacity: 0; }
+}
+
+/* The shishi-odoshi: the arm fills slowly, tips, empties and knocks back. It
+   turns about the pin it hangs on, the origin of its group. */
+.a-tip { transform-box: view-box; transform-origin: 0 0; animation: a-tip 7s ease-in-out infinite; }
+@keyframes a-tip {
+  0%, 62% { transform: rotate(0deg); }
+  76% { transform: rotate(44deg); }
+  85% { transform: rotate(48deg); }
+  90% { transform: rotate(-4deg); }
+  94% { transform: rotate(2deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class^='a-'], [class*=' a-'] { animation: none; }
+  .a-petal { opacity: 0; }
+  .a-ripple { opacity: 0; }
+}
