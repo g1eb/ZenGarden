@@ -1,1 +1,56 @@
-# ZenGarden
+# Zen Garden
+
+A small meditative game for [zen-garden.app](https://zen-garden.app/). You start with one tile of raked sand in a dense Japanese forest. Click the deck to draw a tile, set it down next to the garden, and read the saying that comes with it. There is no way to lose.
+
+## How it plays
+
+- **Draw**: click the face-down deck in the top right corner. The tile is held up in the middle for a moment, then waits at the bottom of the screen until it is placed.
+- **Place**: every free spot next to the garden lights up. Click one and the tile drops in with a thump.
+- **Read**: each tile carries a saying, shown when it is placed and again whenever it is clicked.
+- **Score**: one Zen Point (ZP) for each tile placed, and one for clicking a placed tile, at most once every 30 seconds per tile. Wind chimes ring at 10, 20, 30 points and so on.
+- **Move around**: drag to pan. Zoom with the mouse wheel, a trackpad or two-finger pinch, the on-screen buttons, or the `+`, `-` and `0` keys. This is the same camera as WikiTown's.
+- **Header**: copy or share the link, mute all sound, or start over (which asks first).
+
+The garden, the tile in hand, the score and the mute setting are kept in the browser's `localStorage`, so the garden is still there the next day. Nothing leaves the device.
+
+## The deck
+
+There are 24 kinds of tile in three levels of rarity. One deck holds 6 of each common kind, 3 of each uncommon kind and 1 of each rare kind: 82 cards. It is shuffled with the browser's cryptographic random source and dealt from the top; when the last card is drawn a new deck is shuffled, so it never runs out.
+
+| Rarity | Chance per draw | Tiles |
+|---|---|---|
+| Common | about 59% | raked gravel, raked sand rings, rock in sand, two rocks, mossy rocks, smooth pebbles, ornamental grass, dry streambed |
+| Uncommon | about 33% | black pine, maple, bamboo grove, stone lantern, tsukubai basin, lily pond, pine by the pond, stone pagoda, bridge over the creek |
+| Rare | about 9% (1.2% each) | Buddha statue, tea house, wooden pagoda, shishi-odoshi, koi pond, waterfall, cherry blossom |
+
+## Sound
+
+Every sound is made in the browser with the Web Audio API; there are no audio files. The music is composed as it plays (a drone, slow chords and scattered plucked notes on a five-note scale), so it has no loop point. Browsers only allow sound after a first click, tap or key press, so the music starts then.
+
+## Development
+
+Requires Node.js 20.19+ or 22.12+.
+
+```sh
+npm install
+npm run dev      # local dev server with hot reload
+npm run build    # production build in dist/
+npm run preview  # serve the production build locally
+```
+
+The build is a static site with relative asset paths: point the web server at `dist/`.
+
+## Project layout
+
+- `src/data/`: the content. `tiles.js` lists the kinds of tile and their rarity, `art.js` holds the drawings, `sayings.js` the sayings.
+- `src/game/`: hexagon geometry, the shuffled deck, and saving and loading the garden.
+- `src/map/`: `MapController`, the camera (drag, wheel, pinch, keys), ported from WikiTown.
+- `src/audio/engine.js`: the music and every sound.
+- `src/components/`: the React components and their styles. `forest.js` draws the wallpaper.
+- `src/config.js`: tuning values such as zoom limits, how long a tile rests and how long a saying stays up.
+
+To add a tile: a row in `tiles.js`, a drawing in `art.js` and a few sayings in `sayings.js`.
+
+## Built with
+
+[React](https://react.dev/), [Vite](https://vite.dev/), [GSAP](https://gsap.com/) and [clicker-js](https://github.com/g1eb/clicker-js), which counts the Zen Points.
