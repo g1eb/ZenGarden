@@ -1,5 +1,5 @@
 import { TYPE_BY_ID } from '../data/tiles.js';
-import TileArt, { HexClip } from './TileArt.jsx';
+import TileArt from './TileArt.jsx';
 
 // The tile just drawn. It is held up in the middle of the screen for a moment
 // (`revealing`), then moves down out of the way and waits there until it is
@@ -12,8 +12,7 @@ export default function Hand({ card, revealing, nudge, old }) {
     <div className={cls} role="status">
       <div className="hand-card">
         <svg viewBox="-62 -62 124 124" width="168" height="168" aria-hidden="true">
-          <defs><HexClip id="zg-hand-hex" /></defs>
-          <TileArt type={card.type} look={card.look} clip="zg-hand-hex" />
+          <TileArt type={card.type} look={card.look} />
         </svg>
         <div className="hand-name">{kind.label}</div>
         <div className="hand-tip">Place it on a glowing spot</div>

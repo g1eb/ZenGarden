@@ -2,6 +2,10 @@
 // Each is a function of `look` (0, 1 or 2: a small variation, such as which way
 // the raked lines run) and the tile's ground colours (see GROUND in tiles.js).
 // Classes starting with "a-" are idle animations, defined in components/tiles.css.
+//
+// Nothing here may reach outside the hexagon unless it is wrapped in clip():
+// clipping is costly to repaint, so only the few things that need it get it,
+// and those are kept apart from anything that moves where possible.
 
 const O = '#4a4038';
 const S = `stroke="${O}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"`;
@@ -29,11 +33,22 @@ const n = (v) => +v.toFixed(1);
 
 // ---- Raked sand and gravel
 
-// Wavy rows right across the tile, turned by `angle` degrees.
+// Cut to the tile's hexagon. The clip path itself is defined once, by the map (see GardenMap.jsx).
+const clip = (s) => `<g clip-path="url(#zg-hex)">${s}</g>`;
+
+// Wavy rows across the tile, turned by `angle` degrees. Each row is drawn only
+// as wide as the hexagon is at that height, so the rows need no clipping. (A
+// hexagon turned by 60 degrees is the same hexagon, so this holds for every angle used.)
 const rows = (col, angle = 0) => {
-  let s = '';
-  for (let y = -54; y <= 54; y += 9) s += L(`M-63 ${y}q7-3.5 14 0t14 0 14 0 14 0 14 0 14 0 14 0 14 0`, col, 1.5);
-  return `<g transform="rotate(${angle})">${s}</g>`;
+  let d = '';
+  for (let y = -54; y <= 54; y += 9) {
+    const half = (Math.abs(y) <= 28 ? 48.5 : (48.5 * (56 - Math.abs(y))) / 28) - 0.5;
+    if (half < 5) continue;
+    for (let x = -half; x <= half + 0.01; x += Math.min(3.5, half)) {
+      d += `${x === -half ? 'M' : 'L'}${n(x)} ${n(y - 1.75 * Math.sin((Math.PI * (x + 63)) / 14))}`;
+    }
+  }
+  return `<g transform="rotate(${angle})">${L(d, col, 1.5)}</g>`;
 };
 const ROW_ANGLES = [0, 60, -60];
 
@@ -134,7 +149,7 @@ export const ART = {
 
   rings: (look, g) => {
     const [x, y] = [[0, 0], [-15, 9], [15, -9]][look];
-    return rings(g.rake, x, y, 8, 104, 8, 1) + pebble(x, y, 3.4, 2.6, STONE);
+    return clip(rings(g.rake, x, y, 8, 104, 8, 1)) + pebble(x, y, 3.4, 2.6, STONE);
   },
 
   rock: (look, g) => rows(g.rake, ROW_ANGLES[look]) + island(g, 0, 10, 30) + rock(0, 12, 1.25),
@@ -156,7 +171,7 @@ export const ART = {
 
   grass: (look, g) =>
     rows(g.rake, ROW_ANGLES[look])
-    + [[-20, 6, 1.5, '#5f8a42', 0], [19, -2, 1.7, '#7c9a45', 1], [2, 27, 1.9, '#557c3a', 2]].map(([x, y, k, col, i]) =>
+    + [[-21, 6, 1.15, '#5f8a42', 0], [20, -2, 1.25, '#7c9a45', 1], [2, 28, 1.4, '#557c3a', 2]].map(([x, y, k, col, i]) =>
       shade(x, y, 9 * k) + D(x, y, 4 * k, 1.6 * k, col)
       + G('a-sway', tuft(x, y, k, col, 9) + D(n(x - 7.5 * k), n(y - 12.6 * k), 1.5, 2.8, '#d9c27a') + D(n(x + 7.5 * k), n(y - 12.6 * k), 1.5, 2.8, '#d9c27a') + D(x, n(y - 14.6 * k), 1.5, 2.8, '#d9c27a'), `--d:${3 + i * 0.6}s;--delay:${-i * 1.1}s;--turn:4deg`)).join(''),
 
@@ -165,7 +180,7 @@ export const ART = {
     const stones = [[-46, 26, 0], [-34, 25, 1], [-24, 18, 2], [-17, 10, 0], [-10, 2, 3], [-1, -5, 1], [10, -10, 2], [22, -12, 0], [34, -14, 3], [44, -18, 1], [-40, 30, 2], [-27, 25, 3], [-12, 11, 1], [2, -1, 0], [16, -7, 3], [29, -9, 2], [40, -13, 0]];
     const tones = [STONE, STONE_LIGHT, '#b8a994', STONE_DARK];
     return rows(g.rake, ROW_ANGLES[look])
-      + L(bed, g.edge, 26) + L(bed, '#d6cfbf', 22)
+      + clip(L(bed, g.edge, 26) + L(bed, '#d6cfbf', 22))
       + stones.map(([x, y, t], i) => pebble(x, y, 4.6 - (i % 3) * 0.6, 3.1 - (i % 2) * 0.4, tones[t], (i * 37) % 50 - 25)).join('')
       + rock(-26, -6, 0.6, STONE_DARK) + rock(24, 18, 0.7) + tuft(-34, -6, 0.6) + tuft(34, 16, 0.6);
   },
@@ -229,8 +244,8 @@ export const ART = {
 
   bridge: () => {
     const creek = 'M10 -60Q-10 -28 6 0Q20 26 -6 60';
-    return L(creek, '#6aa9b8', 31) + L(creek, WATER, 27)
-      + L('M4 -44Q-6 -26 4 -8', WATER_LIGHT, 1.6, 'class="a-fall"') + L('M12 24Q14 36 2 50', WATER_LIGHT, 1.6, 'class="a-fall"') + L('M-2 26Q4 38 -6 48', WATER_LIGHT, 1.6, 'class="a-fall" style="--delay:-.8s"')
+    return clip(L(creek, '#6aa9b8', 31) + L(creek, WATER, 27))
+      + L('M4 -44Q-6 -26 4 -8', WATER_LIGHT, 1.6, 'class="a-fall"') + L('M12 24Q14 34 6 44', WATER_LIGHT, 1.6, 'class="a-fall"') + L('M-2 26Q3 35 -3 43', WATER_LIGHT, 1.6, 'class="a-fall" style="--delay:-.8s"')
       + rock(-30, 30, 0.6, STONE_DARK, true) + rock(32, -16, 0.6, STONE, true) + tuft(-36, -8, 0.7) + tuft(36, 28, 0.7) + fern(-26, -26, 0.7)
       + shade(0, 17, 34, 5)
       // the far rail, the deck, then the near rail
@@ -241,7 +256,7 @@ export const ART = {
   },
 
   buddha: (look, g) =>
-    rings(g.rake, 0, 16, 26, 96, 8, 0.5) + D(0, 16, 24, 11, g.fill) + shade(0, 23, 22)
+    clip(rings(g.rake, 0, 16, 26, 96, 8, 0.5)) + D(0, 16, 24, 11, g.fill) + shade(0, 23, 22)
     // lotus seat
     + P('M-20 21Q-22 14 -12 15Q-8 11 0 14Q8 11 12 15Q22 14 20 21Q0 27 -20 21Z', STONE_LIGHT)
     // robe, lap and hands
