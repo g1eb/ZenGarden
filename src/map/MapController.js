@@ -8,7 +8,8 @@ import { D } from './motion.js';
 // parts (selection, labels, keyboard walking) taken out; the camera maths,
 // limits and gestures are the same. It works outside React so that panning
 // never triggers a re-render. The one thing it reports is a tap: a press and
-// release without a drag, on a tile, on an open slot, or on neither.
+// release without a drag, on a tile, on an open slot, on a tile's Move button,
+// or on none of them.
 export class MapController {
   constructor(svg, { bounds, onTap }) {
     this.svg = svg;
@@ -204,7 +205,7 @@ export class MapController {
       const el = e.target.closest && e.target.closest(`[${attr}]`);
       return el ? el.getAttribute(attr) : null;
     };
-    this.drag = { x: e.clientX, y: e.clientY, fx: this.view.fx, fy: this.view.fy, moved: false, tile: on('data-tile'), slot: on('data-slot') };
+    this.drag = { x: e.clientX, y: e.clientY, fx: this.view.fx, fy: this.view.fy, moved: false, tile: on('data-tile'), slot: on('data-slot'), move: on('data-move') };
     this.tap = null;
   };
 
@@ -243,7 +244,7 @@ export class MapController {
     if (!d) return;
     this.drag = null;
     this.svg.removeAttribute('data-dragging');
-    if (!d.moved && e.type === 'pointerup') this.tap = { tile: d.tile, slot: d.slot };
+    if (!d.moved && e.type === 'pointerup') this.tap = { tile: d.tile, slot: d.slot, move: d.move };
   };
 
   // A tap is acted on at the click that follows it, not on pointerup, so that it

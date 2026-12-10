@@ -33,7 +33,8 @@ const Tile = memo(function Tile({ tile, fresh, gust }) {
 // The garden itself. React draws the tiles and the open slots; the
 // MapController moves the camera and reports taps. controllerRef receives the
 // controller so the zoom buttons can reach it.
-export default function GardenMap({ tiles, slots, hand, bounds, placed, gust, controllerRef, onTap }) {
+// `selected` is the key of a tile that was just clicked and may be moved: it gets a Move button.
+export default function GardenMap({ tiles, slots, hand, bounds, placed, gust, selected, controllerRef, onTap }) {
   const svgRef = useRef(null);
   const boundsRef = useRef(bounds);
   boundsRef.current = bounds;
@@ -60,6 +61,8 @@ export default function GardenMap({ tiles, slots, hand, bounds, placed, gust, co
     if (e.pointerType === 'touch') return; // a finger has no hover
     setHover(e.target.closest('[data-slot]')?.getAttribute('data-slot') || null);
   };
+
+  const selectedTile = !hand && selected && tiles.find((t) => keyOf(t.q, t.r) === selected);
 
   const border = useMemo(() => tiles.map((t) => ({ key: keyOf(t.q, t.r), transform: at(t) })), [tiles]);
 
@@ -88,7 +91,7 @@ export default function GardenMap({ tiles, slots, hand, bounds, placed, gust, co
         {hand && (
           <g data-slots="" onPointerOver={overSlot} onPointerLeave={() => setHover(null)}>
             {slots.map((s) => (
-              <g key={keyOf(s.q, s.r)} data-slot={keyOf(s.q, s.r)} transform={at(s)} className={keyOf(s.q, s.r) === hover ? 'slot over' : 'slot'}>
+              <g key={keyOf(s.q, s.r)} data-slot={keyOf(s.q, s.r)} data-moved={hand.moved ? '' : undefined} transform={at(s)} className={keyOf(s.q, s.r) === hover ? 'slot over' : 'slot'}>
                 <polygon className="slot-hex" points={SLOT_HEX} />
               </g>
             ))}
@@ -105,6 +108,16 @@ export default function GardenMap({ tiles, slots, hand, bounds, placed, gust, co
             return <Tile key={key} tile={t} fresh={key === placed} gust={key === gust} />;
           })}
         </g>
+        {/* The Move button over the tile just clicked, if that tile is free to be moved. */}
+        {selectedTile && (
+          <g data-move={selected} transform={`${at(selectedTile)} translate(0 -66)`} className="move-chip" role="button" aria-label="Move this tile">
+            <g className="move-chip-body">
+              <rect x={-47} y={-17} width={94} height={34} rx={17} />
+              <path d="M-31 0h14M-24 -7v14M-34 0l3 -3v6zM-14 0l-3 -3v6zM-24 -10l-3 3h6zM-24 10l-3 -3h6z" />
+              <text x={12} y={5.5} textAnchor="middle">Move</text>
+            </g>
+          </g>
+        )}
       </g>
     </svg>
   );

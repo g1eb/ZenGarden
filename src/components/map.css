@@ -37,6 +37,17 @@
 /* The preview holds still; only real tiles move. */
 .slot-ghost [class^='a-'], .slot-ghost [class*=' a-'] { animation: none; }
 
+/* ---- The Move button that appears over a clicked tile on the edge of the garden */
+
+.move-chip-body { transform-box: view-box; transform-origin: 0 0; animation: chip-in .25s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+@keyframes chip-in { from { transform: translateY(10px) scale(.6); opacity: 0; } }
+.move-chip rect { fill: var(--ink); stroke: var(--paper); stroke-width: 2.5; }
+.move-chip path { fill: var(--paper); stroke: var(--paper); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.move-chip text { fill: var(--paper); font: 700 15px var(--body); }
+@media (hover: hover) {
+  .move-chip:hover rect { fill: var(--moss); }
+}
+
 /* While the map is being dragged, everything on it holds still, so the
    browser only has to move the picture, not redraw it. */
 .garden-map[data-dragging] * { animation-play-state: paused !important; }
@@ -44,5 +55,5 @@
 .garden-map[data-far] [class^='a-'], .garden-map[data-far] [class*=' a-'] { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tile-pop, .tile-drop, .tile-dust, .slot-hex, [data-slots] { animation: none; }
+  .tile-pop, .tile-drop, .tile-dust, .slot-hex, [data-slots], .move-chip-body { animation: none; }
 }

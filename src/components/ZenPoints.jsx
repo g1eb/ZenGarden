@@ -4,15 +4,17 @@ import { createClicker } from 'clicker-js';
 import { CHIME_EVERY, POINTS_KEY } from '../config.js';
 import './points.css';
 
-// The score: one Zen Point (ZP) for every tile set down in the garden, and one
+// The score: one Zen Point (ZP) for every new tile set down in the garden, and one
 // for clicking a placed tile to read its saying, as long as that tile has
 // rested since it last gave a point.
 // clicker-js does the counting and keeps the total in this browser's
 // localStorage. It counts clicks that land on a target, so the targets are
 // chosen to be exactly the clicks that score:
 const TARGETS = {
-  // An open slot only exists while a tile is in hand, and a click on one always places it.
-  place: '[data-slot]',
+  // An open slot only exists while a tile is in hand, and a click on one always
+  // places it. Slots for a tile that was picked up to be moved are marked and do
+  // not score: only a tile drawn from the deck earns a point when it is set down.
+  place: '[data-slot]:not([data-moved])',
   // A placed tile, unless it is resting (see App.jsx).
   read: '[data-tile]:not([data-resting])',
 };

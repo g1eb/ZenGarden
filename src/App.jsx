@@ -17,7 +17,7 @@ import { sayingOf } from './data/sayings.js';
 import { TYPE_BY_ID } from './data/tiles.js';
 import { createDeck } from './game/deck.js';
 import { freshGarden, loadGarden, makeCard, saveGarden } from './game/garden.js';
-import { boundsOf, keyOf, openSlots } from './game/hex.js';
+import { boundsOf, canLift, keyOf, openSlots } from './game/hex.js';
 
 // The tile lands this long after the click that places it (see .tile-drop in map.css), in seconds.
 const LANDING = 0.26;
@@ -41,6 +41,7 @@ export default function App() {
   const [placed, setPlaced] = useState(null); // key of the tile set down last
   const [gust, setGust] = useState(null); // key of the tile the wind is in
   const [about, setAbout] = useState(false);
+  const [selected, setSelected] = useState(null); // key of the clicked tile that is offered a Move button
   const controller = useRef(null);
   const clicker = useRef(null);
   const timers = useRef({});
@@ -116,20 +117,47 @@ export default function App() {
       return;
     }
     audio.draw();
+    setSelected(null);
     setGarden((g) => ({ ...g, hand: makeCard(deck.draw()) }));
+    holdUp();
+  };
+
+  // Show the tile now in hand in the middle of the screen for a moment.
+  const holdUp = () => {
     setDrawn(true);
     setRevealing(true);
     after('reveal', REVEAL_TIME, () => setRevealing(false));
   };
 
+  // Pick a tile back up off the edge of the garden, as if it had just been
+  // drawn, so that it can be set down somewhere else (or back where it was).
+  const lift = (key) => {
+    const g = live.current;
+    const tile = g.tiles.find((t) => keyOf(t.q, t.r) === key);
+    if (g.hand || !tile || !canLift(g.tiles, key)) return;
+    // Its spot is empty now: whatever lands there next starts fresh.
+    clearTimeout(resting.current.get(key));
+    resting.current.delete(key);
+    audio.draw();
+    setSelected(null);
+    setGust(null);
+    setGarden({ tiles: g.tiles.filter((t) => t !== tile), hand: { type: tile.type, say: tile.say, look: tile.look, moved: true } });
+    holdUp();
+  };
+  const liftRef = useRef(lift);
+  liftRef.current = lift;
+
   // A tap on the map, reported by the MapController. By the time it arrives,
   // the Zen Points counter has already seen the click and scored it.
-  const onTap = useCallback(({ tile, slot }) => {
+  const onTap = useCallback(({ tile, slot, move }) => {
     const g = live.current;
-    if (slot && g.hand) {
+    if (move) {
+      liftRef.current(move);
+    } else if (slot && g.hand) {
       const [q, r] = slot.split(',').map(Number);
       if (g.tiles.some((t) => t.q === q && t.r === r)) return;
-      const set = { q, r, ...g.hand };
+      const { type, say, look } = g.hand;
+      const set = { q, r, type, say, look };
       setGarden({ tiles: [...g.tiles, set], hand: null });
       setPlaced(slot);
       setRevealing(false);
@@ -140,6 +168,8 @@ export default function App() {
       if (!found) return;
       audio.tap();
       stir(found, 120);
+      // A tile on the edge of the garden is offered a Move button.
+      setSelected(!g.hand && canLift(g.tiles, tile) ? tile : null);
       // This click scored unless the tile was resting. Either way it now rests,
       // and until the rest is over clicking it shows the saying without a point.
       // The mark is what the Zen Points counter looks for (see ZenPoints.jsx).
@@ -151,6 +181,8 @@ export default function App() {
           document.querySelector(`[data-tile="${tile}"]`)?.removeAttribute('data-resting');
         }, TILE_REST));
       }
+    } else {
+      setSelected(null); // a tap on the forest puts the Move button away
     }
   }, [stir]);
 
@@ -160,6 +192,7 @@ export default function App() {
     resting.current.clear();
     document.querySelectorAll('[data-resting]').forEach((el) => el.removeAttribute('data-resting'));
     setGarden(freshGarden());
+    setSelected(null);
     setPlaced(null);
     setGust(null);
     setSaying(null);
@@ -193,7 +226,7 @@ export default function App() {
 
       <main className="main">
         <Forest />
-        <GardenMap tiles={tiles} slots={slots} hand={hand} bounds={bounds} placed={placed} gust={gust} controllerRef={controller} onTap={onTap} />
+        <GardenMap tiles={tiles} slots={slots} hand={hand} bounds={bounds} placed={placed} gust={gust} selected={selected} controllerRef={controller} onTap={onTap} />
         <ZoomControls controllerRef={controller} />
         <Deck waiting={!!hand} onDraw={draw} />
         <Saying saying={saying} />
