@@ -12,8 +12,8 @@ export default function AboutDialog({ onClose }) {
         <p className="tagline">Take a break and relax, one tile at a time.</p>
         <p>
           Zen Garden is a small, quiet game with no way to lose. Draw a tile from the deck, set it down beside your
-          garden, and read the few kind words that come with it. Raked sand and mossy rocks turn up often; a tea
-          house, a koi pond or a cherry tree in bloom takes a little luck.
+          garden, and read the few kind words that come with it. It might be raked sand, a mossy rock, a tea house,
+          a koi pond or a cherry tree in bloom: you never know which is next.
         </p>
         <p>
           Every tile you place earns a Zen Point, and so does stopping to read one again. There is no clock and no

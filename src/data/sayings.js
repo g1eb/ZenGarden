@@ -146,7 +146,7 @@ export const SAYINGS = {
     'Keep moving and nothing stays heavy for long.',
   ],
   cherry: [
-    'How lucky. Something rare has bloomed for you.',
+    'How lucky. Something lovely has bloomed for you.',
     'You are someone’s favourite thing to see.',
     'This moment is brief and lovely, and so are you.',
     'Today a little luck is falling your way.',

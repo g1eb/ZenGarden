@@ -1,4 +1,4 @@
-import { RARITY, TILE_TYPES } from '../data/tiles.js';
+import { COPIES, TILE_TYPES } from '../data/tiles.js';
 
 // A whole number from 0 to n - 1, every one equally likely. Uses the browser's
 // cryptographic random source and throws away the few values that would make
@@ -19,9 +19,9 @@ export function shuffle(cards) {
   return cards;
 }
 
-// One full deck, unshuffled: each kind of tile as many times as its rarity says.
+// One full deck, unshuffled: the same number of cards of every kind of tile.
 export function freshDeck() {
-  return TILE_TYPES.flatMap((t) => Array(RARITY[t.rarity].copies).fill(t.id));
+  return TILE_TYPES.flatMap((t) => Array(COPIES).fill(t.id));
 }
 
 // A deck that never runs out: when the last card is drawn, a new deck is shuffled.
