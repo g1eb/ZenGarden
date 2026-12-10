@@ -79,7 +79,9 @@ const MIX = [
 const MIX_TOTAL = MIX.reduce((sum, [, weight]) => sum + weight, 0);
 const SIZES = { maple: [1.15, 1.75], pine: [1.1, 1.7], bamboo: [0.9, 1.35], fern: [0.7, 1.1], bush: [0.9, 1.4] };
 
-// SVG markup for a forest w by h pixels.
+// The forest for a space w by h pixels, in two parts: `still`, the whole
+// picture as SVG markup, which is painted once (see Forest.jsx), and `glints`,
+// the few moving lines of light on the creek, which are drawn over it.
 export function forestMarkup(w, h) {
   const R = seeded(20261210);
   const small = Math.min(w, h);
@@ -140,14 +142,15 @@ export function forestMarkup(w, h) {
   }
 
   const stroke = (col, wide, extra = '') => `<path d="${creek}" fill="none" stroke="${col}" stroke-width="${n(wide)}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
-  return `<defs>${Object.entries(SYMBOLS).map(([id, body]) => `<g id="f-${id}">${body}</g>`).join('')}
+  const still = `<defs>${Object.entries(SYMBOLS).map(([id, body]) => `<g id="f-${id}">${body}</g>`).join('')}
 <radialGradient id="f-dusk" cx="50%" cy="50%" r="75%"><stop offset="35%" stop-color="#06150e" stop-opacity="0"/><stop offset="100%" stop-color="#06150e" stop-opacity=".62"/></radialGradient></defs>
 <rect width="${w}" height="${h}" fill="#1a3324"/>
 ${stroke('#11241a', width + 22)}${stroke('#3d5a34', width + 10)}${stroke('#4f93a3', width)}${stroke('#6fb3c0', width * 0.62)}
-${stroke('#c9ecf0', 2, `class="creek-flow" stroke-dasharray="14 46" opacity=".55" transform="translate(${n(width * 0.12)} ${n(width * 0.1)})"`)}
-${stroke('#c9ecf0', 1.6, `class="creek-flow" stroke-dasharray="9 62" stroke-dashoffset="30" opacity=".45" transform="translate(${n(-width * 0.16)} ${n(-width * 0.12)})"`)}
 ${stones}
 ${plants.map((p) => `<use href="#f-${p.name}" transform="translate(${n(p.x)} ${n(p.y)}) rotate(${n(p.turn)}) scale(${n(p.k)})"/>`).join('')}
 <rect width="${w}" height="${h}" fill="#0b1f15" opacity=".16"/>
 <rect width="${w}" height="${h}" fill="url(#f-dusk)"/>`;
+  const glints = stroke('#c9ecf0', 2, `class="creek-flow" stroke-dasharray="14 46" opacity=".5" transform="translate(${n(width * 0.12)} ${n(width * 0.1)})"`)
+    + stroke('#c9ecf0', 1.6, `class="creek-flow" stroke-dasharray="9 62" stroke-dashoffset="30" opacity=".4" transform="translate(${n(-width * 0.16)} ${n(-width * 0.12)})"`);
+  return { still, glints };
 }

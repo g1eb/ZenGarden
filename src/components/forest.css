@@ -1,4 +1,7 @@
-.forest { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.forest { position: absolute; inset: 0; pointer-events: none; background: #1a3324; }
+.forest canvas, .forest svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* The moving glints get a layer of their own, so that redrawing them touches nothing else. */
+.forest svg { will-change: transform; }
 
 /* Glints of light carried down the creek. */
 .creek-flow { animation: creek-flow 6s linear infinite; }
