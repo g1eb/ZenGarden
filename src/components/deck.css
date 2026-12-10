@@ -1,0 +1,43 @@
+/* ---- The deck, top right */
+
+.deck { position: absolute; top: 12px; right: 14px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px 6px; border: none; border-radius: 18px; background: none; font-family: var(--body); color: var(--paper); }
+.deck svg { display: block; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); overflow: visible; }
+.deck-top { transition: transform .18s cubic-bezier(.3, 1.6, .5, 1); }
+.deck:hover:not(.waiting) .deck-top { transform: translateY(-5px); }
+.deck:active:not(.waiting) .deck-top { transform: translateY(1px); }
+.deck-label { padding: 3px 11px; border-radius: 999px; background: rgba(15, 33, 23, .72); font-weight: 700; font-size: 13.5px; letter-spacing: .2px; white-space: nowrap; }
+.deck.waiting svg { opacity: .55; }
+
+/* With nothing in hand, the top tile lifts now and then as an invitation. */
+.deck:not(.waiting) .deck-top { animation: deck-nudge 5s ease-in-out 2s infinite; }
+@keyframes deck-nudge { 0%, 86%, 100% { transform: none; } 91% { transform: translateY(-5px) rotate(-2deg); } 96% { transform: translateY(0) rotate(0); } }
+
+/* ---- The tile in hand: held up in the middle when drawn, then kept at the bottom */
+
+.hand { position: absolute; left: 50%; top: 50%; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); transition: top .7s cubic-bezier(.6, 0, .2, 1), transform .7s cubic-bezier(.6, 0, .2, 1); }
+.hand.held { top: calc(100% - 78px); transform: translate(-50%, -50%) scale(.56); }
+.hand-card { display: flex; flex-direction: column; align-items: center; width: 204px; padding: 16px 12px 14px; box-sizing: border-box; border-radius: 22px; background: var(--paper); border: 3px solid var(--ink); box-shadow: 0 6px 0 var(--ink), 0 14px 30px rgba(0, 0, 0, .4); animation: hand-in .55s cubic-bezier(.3, 1.3, .5, 1) backwards; }
+.hand.old .hand-card { animation: none; }
+@keyframes hand-in { from { transform: translate(38vw, -34vh) scale(.2) rotate(14deg); opacity: 0; } 30% { opacity: 1; } }
+.hand-card svg { display: block; overflow: visible; }
+.hand-name { margin-top: 8px; font-family: var(--display); font-weight: 900; font-size: 20px; line-height: 1.15; text-align: center; color: var(--ink); text-wrap: balance; }
+.hand-tip { margin-top: 3px; font-weight: 700; font-size: 14px; color: var(--ink-soft); text-align: center; }
+.hand.held .hand-tip { font-size: 17px; }
+/* A shake when the deck is clicked with a tile still in hand. */
+.hand.nudge .hand-card { animation: hand-nudge .4s ease-in-out; }
+@keyframes hand-nudge { 20% { transform: translateX(-9px) rotate(-3deg); } 50% { transform: translateX(8px) rotate(3deg); } 80% { transform: translateX(-4px); } }
+
+/* ---- A word of guidance while the garden is new */
+
+.hint { position: absolute; left: 50%; bottom: 22px; z-index: 1; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; background: rgba(15, 33, 23, .72); color: var(--paper); font-weight: 700; font-size: 15px; white-space: nowrap; pointer-events: none; animation: hint-in .6s ease-out 1.2s backwards; }
+@keyframes hint-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+@media (max-width: 760px) {
+  .deck { top: 8px; right: 6px; }
+  .deck svg { width: 74px; height: 85px; }
+  .deck-label { font-size: 12.5px; }
+  .hand.held { top: calc(100% - 70px); transform: translate(-50%, -50%) scale(.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck .deck-top, .hand-card, .hint { animation: none !important; }
+}
