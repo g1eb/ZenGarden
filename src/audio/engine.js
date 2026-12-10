@@ -39,8 +39,6 @@ export function createAudio({ context = null, music = true } = {}) {
   let nextChord = 0;
   let nextPluck = 0;
   let timer = null;
-  let stream = null; // the standing sound of running water, while a waterfall is in the garden
-  let streamOn = false;
 
   // ---- Setup
 
@@ -90,7 +88,6 @@ export function createAudio({ context = null, music = true } = {}) {
     if (!out) {
       build();
       startMusic();
-      setStream(streamOn);
     }
     if (!muted && ctx.state === 'suspended') ctx.resume();
     return true;
@@ -339,7 +336,8 @@ export function createAudio({ context = null, music = true } = {}) {
     leaves.gain.linearRampToValueAtTime(0, t + 2.3);
   }
 
-  // Water over stones: a soft rush with a few bright drips in it.
+  // Water over stones: a soft rush with a few bright drips in it. Like every
+  // sound a tile makes, it plays once and ends; nothing but the music keeps going.
   function water() {
     if (!ready()) return;
     const t = ctx.currentTime;
@@ -395,18 +393,6 @@ export function createAudio({ context = null, music = true } = {}) {
     breath.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
   }
 
-  // Running water in the background for as long as the garden has a waterfall.
-  function setStream(on) {
-    streamOn = on;
-    if (!out) return;
-    const t = ctx.currentTime;
-    if (on && !stream) {
-      stream = hiss(t, 0, { freq: 950, q: 0.45, to: out.music, send: 0.15 });
-      stream.gain.setValueAtTime(0, t);
-    }
-    if (stream) stream.gain.setTargetAtTime(on ? 0.11 : 0, t, 1.2);
-  }
-
   const SOUNDS = { wind, water, knock, mew, woof };
 
   return {
@@ -417,7 +403,6 @@ export function createAudio({ context = null, music = true } = {}) {
     draw,
     tap,
     chime,
-    setStream,
     // The sound a kind of tile makes, by the name in data/tiles.js. Unknown names make none.
     play(name) { SOUNDS[name]?.(); },
     // For tests: build on the given context without waiting for a click.

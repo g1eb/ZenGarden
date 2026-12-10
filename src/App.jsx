@@ -79,10 +79,6 @@ export default function App() {
     return () => events.forEach((type) => window.removeEventListener(type, wake, true));
   }, []);
 
-  // Water runs in the background for as long as there is a waterfall in the garden.
-  const hasWaterfall = tiles.some((t) => t.type === 'waterfall');
-  useEffect(() => audio.setStream(hasWaterfall), [hasWaterfall]);
-
   const toggleMute = () => {
     const next = !muted;
     setMuted(next);
