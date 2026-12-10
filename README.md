@@ -9,7 +9,7 @@ A small meditative game for [zen-garden.app](https://zen-garden.app/). You start
 - **Read**: each tile carries a saying, shown when it is placed and again whenever it is clicked.
 - **Score**: one Zen Point (ZP) for each tile placed, and one for clicking a placed tile, at most once every 30 seconds per tile. Wind chimes ring at 10, 20, 30 points and so on.
 - **Move around**: drag to pan. Zoom with the mouse wheel, a trackpad or two-finger pinch, the on-screen buttons, or the `+`, `-` and `0` keys. This is the same camera as WikiTown's.
-- **Header**: copy or share the link, mute all sound, or start over (which asks first).
+- **Header**: About, copy or share the link, mute all sound, or start over (which asks first).
 
 The garden, the tile in hand, the score and the mute setting are kept in the browser's `localStorage`, so the garden is still there the next day. Nothing leaves the device.
 
@@ -38,7 +38,21 @@ npm run build    # production build in dist/
 npm run preview  # serve the production build locally
 ```
 
-The build is a static site with relative asset paths: point the web server at `dist/`.
+The build is a static site with relative asset paths.
+
+## Deploying
+
+```sh
+npm run deploy   # builds, then publishes dist/ to the gh-pages branch
+```
+
+GitHub Pages serves the build at `g1eb.github.io/ZenGarden/`, and the nginx server for zen-garden.app fetches it from there and keeps a copy. There is deliberately no `CNAME` file: the domain points at that server, not at GitHub.
+
+`scripts/server/errors/` holds the two pages nginx shows for errors it produces itself: `429.html` when a visitor is rate-limited and `50x.html` when the site cannot be fetched. They are self-contained (no scripts, fonts or images to load); copy them to the server by hand. `public/404.html` is the page GitHub Pages serves for an address that does not exist.
+
+## Sharing and installing
+
+`index.html` carries the Open Graph and X card tags, and `public/social-preview.png` (1200 by 630) is the picture link previews show. `public/manifest.webmanifest` and the icons beside it let the game be installed: Add to Home Screen on iPhone and iPad, Add to Dock in Safari on a Mac, Install app in Chrome and Edge. It is not an offline app: there is no service worker, so it needs a connection to open.
 
 ## Project layout
 
