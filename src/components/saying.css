@@ -1,4 +1,4 @@
-.saying-wrap { position: absolute; top: 18px; left: 0; right: 0; z-index: 3; display: flex; justify-content: center; padding: 0 128px; pointer-events: none; }
+.saying-wrap { position: absolute; top: 18px; left: 0; right: 0; z-index: 3; display: flex; justify-content: center; padding: 0 184px; pointer-events: none; }
 .saying { margin: 0; max-width: 560px; padding: 13px 26px 14px; border-radius: 20px; background: rgba(244, 238, 221, .96); border: 2px solid var(--paper-edge); box-shadow: 0 8px 26px rgba(0, 0, 0, .35); font-family: var(--serif); font-weight: 500; font-size: 21px; line-height: 1.35; text-align: center; color: var(--ink); text-wrap: balance; opacity: 0; animation: saying linear both; }
 @keyframes saying {
   0% { opacity: 0; transform: translateY(-10px); }
