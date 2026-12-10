@@ -15,18 +15,21 @@
   .deck-label { font-size: 15.5px; padding: 4px 14px; }
 }
 
-/* With nothing in hand, every so often the deck swells and gives a little
-   shake about its own middle, to draw the eye. The label stays in front. */
+/* With nothing in hand, every so often the deck draws the eye: it pulses
+   gently three times, then the top tile lifts off the pile and settles back.
+   The label stays in front. */
 .deck-label { position: relative; z-index: 1; }
-.deck:not(.waiting) svg { transform-origin: 50% 50%; animation: deck-attention 11s ease-in-out 6s infinite; }
-.deck:hover svg { animation: none; }
-@keyframes deck-attention {
-  0%, 84%, 100% { transform: none; }
-  87% { transform: scale(1.25) rotate(-5deg); }
-  89.5% { transform: scale(1.25) rotate(5deg); }
-  92% { transform: scale(1.25) rotate(-4deg); }
-  94.5% { transform: scale(1.25) rotate(3deg); }
-  97% { transform: scale(1.25); }
+.deck:not(.waiting) svg { transform-origin: 50% 50%; animation: deck-pulse 11s ease-in-out 5s infinite; }
+.deck:not(.waiting) .deck-top { animation: deck-lift 11s ease-in-out 5s infinite; }
+.deck:hover svg, .deck:hover .deck-top { animation: none; }
+@keyframes deck-pulse {
+  0%, 70%, 76%, 82%, 88%, 100% { transform: none; }
+  73%, 79%, 85% { transform: scale(1.09); }
+}
+@keyframes deck-lift {
+  0%, 89%, 100% { transform: none; }
+  93% { transform: translateY(-10px) rotate(-3deg); }
+  97% { transform: translateY(1px); }
 }
 
 /* ---- The tile in hand: held up in the middle when drawn, then kept at the bottom */
@@ -60,5 +63,5 @@
   .hand.held { top: calc(100% - 76px); transform: translate(-50%, -50%) scale(.5); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .deck svg, .hand-card, .hint { animation: none !important; }
+  .deck svg, .deck .deck-top, .hand-card, .hint { animation: none !important; }
 }
