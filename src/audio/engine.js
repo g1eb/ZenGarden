@@ -1,13 +1,23 @@
 // Every sound in the garden, made in the browser with the Web Audio API. There
 // are no audio files. The background music is composed as it plays (a low
 // drone, slow chords and scattered plucked notes on a five-note scale), so it
-// has no loop point and never repeats.
+// has no loop point and never repeats. It is in a major key and sits in the
+// middle of the keyboard, so that it sounds light, not sombre.
 //
 // Browsers only allow sound after the visitor has clicked, tapped or pressed a
 // key, so nothing is built until unlock() is called from such an event.
 
-// The yo scale on D (D E G A B): no semitones, so any notes sound well together.
-const SCALE = [293.66, 329.63, 392.0, 440.0, 493.88];
+// The major pentatonic scale on D (D E F# A B): bright, and with no semitones,
+// so any of its notes sound well together.
+const SCALE = [293.66, 329.63, 369.99, 440.0, 493.88];
+// The chords under the melody, all from D major: D, G, A (without its third) and D over F#.
+const CHORDS = [
+  [146.83, 220.0, 293.66, 369.99],
+  [196.0, 246.94, 293.66, 392.0],
+  [220.0, 246.94, 329.63, 440.0],
+  [185.0, 220.0, 293.66, 440.0],
+  [146.83, 220.0, 369.99, 493.88],
+];
 const note = (step, octave = 0) => SCALE[((step % 5) + 5) % 5] * 2 ** (octave + Math.floor(step / 5));
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -157,22 +167,25 @@ export function createAudio({ context = null, music = true } = {}) {
     tone(freq * 3.01, at, { gain: gain * 0.06, attack: 0.004, decay: 0.5, to, send: 0.3, pan });
   }
 
-  // A slow chord that swells and fades over most of a minute.
+  // A slow, warm chord that swells and fades. Never the same one twice running.
+  let lastChord = -1;
   function chord(at) {
-    const root = pick([0, 2, 3, 0, 4]);
-    const length = rand(20, 28);
-    for (const step of [root, root + 2, root + 4]) {
+    let which = Math.floor(rand(0, CHORDS.length));
+    if (which === lastChord) which = (which + 1) % CHORDS.length;
+    lastChord = which;
+    const length = rand(13, 19);
+    for (const freq of CHORDS[which]) {
       for (const detune of [-4, 5]) {
         const osc = ctx.createOscillator();
         osc.type = 'triangle';
-        osc.frequency.value = note(step, -1);
+        osc.frequency.value = freq;
         osc.detune.value = detune;
         const soft = ctx.createBiquadFilter();
         soft.type = 'lowpass';
-        soft.frequency.value = 700;
+        soft.frequency.value = 1300;
         const g = ctx.createGain();
         g.gain.setValueAtTime(0, at);
-        g.gain.linearRampToValueAtTime(0.04, at + length * 0.4);
+        g.gain.linearRampToValueAtTime(0.028, at + length * 0.35);
         g.gain.linearRampToValueAtTime(0, at + length);
         osc.connect(soft).connect(g);
         g.connect(out.music);
@@ -187,8 +200,9 @@ export function createAudio({ context = null, music = true } = {}) {
   }
 
   // The drone under everything: the home note and its fifth, breathing slowly.
+  // It is kept an octave above the bass, where it reads as warmth, not gloom.
   function drone(at) {
-    for (const [freq, level, rate] of [[73.42, 0.06, 0.05], [110, 0.04, 0.037], [146.83, 0.03, 0.061]]) {
+    for (const [freq, level, rate] of [[146.83, 0.04, 0.05], [220.0, 0.028, 0.037], [293.66, 0.014, 0.061]]) {
       for (const detune of [-3, 3]) {
         const osc = ctx.createOscillator();
         osc.frequency.value = freq;
@@ -212,16 +226,18 @@ export function createAudio({ context = null, music = true } = {}) {
   function compose(until) {
     while (nextChord < until) nextChord += chord(nextChord) * rand(0.6, 0.85);
     while (nextPluck < until) {
-      // Mostly single notes; now and then a short falling or rising phrase.
-      const phrase = Math.random() < 0.3 ? pick([2, 3, 3, 4]) : 1;
-      let step = Math.floor(rand(0, 9));
+      // Half the time a single note, half the time a short phrase with a lilt
+      // to it, more often climbing than falling.
+      const phrase = Math.random() < 0.5 ? pick([2, 3, 3, 4, 5]) : 1;
+      const rising = Math.random() < 0.65;
+      let step = Math.floor(rand(rising ? 0 : 4, rising ? 6 : 10));
       let at = nextPluck;
       for (let i = 0; i < phrase; i++) {
-        pluck(note(step, 0), at, rand(0.09, 0.17));
-        step += pick([-2, -1, 1, 2]);
-        at += rand(0.32, 0.7);
+        pluck(note(step, 0), at, rand(0.08, 0.15));
+        step += rising ? pick([1, 1, 2, -1]) : pick([-1, -1, -2, 1]);
+        at += pick([0.28, 0.28, 0.42, 0.56]);
       }
-      nextPluck = at + rand(2.4, 7.5);
+      nextPluck = at + rand(1.5, 4.4);
     }
     musicUntil = until;
   }
