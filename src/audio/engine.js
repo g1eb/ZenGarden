@@ -15,8 +15,12 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 // How far ahead the music is written, and how often more is added, in seconds.
 const LOOK_AHEAD = 12;
 const TOP_UP = 4;
+// Overall volume.
+const LEVEL = 0.85;
 
-export function createAudio({ context = null } = {}) {
+// `context` and `music` are for tests: an offline context to render into, and
+// `music: false` to hear the sounds of the game on their own.
+export function createAudio({ context = null, music = true } = {}) {
   let ctx = context;
   let out = null; // { master, music, fx, wet }
   let noise = null;
@@ -31,12 +35,12 @@ export function createAudio({ context = null } = {}) {
   // ---- Setup
 
   function build() {
+    // Everything passes through here. The levels of the single sounds are set
+    // so that even all at once they stay clear of distortion; a compressor
+    // would be the usual safety net, but the browser's own flattens the thump.
     const master = ctx.createGain();
-    master.gain.value = muted ? 0 : 1;
-    const squeeze = ctx.createDynamicsCompressor();
-    squeeze.threshold.value = -16;
-    squeeze.ratio.value = 4;
-    master.connect(squeeze).connect(ctx.destination);
+    master.gain.value = muted ? 0 : LEVEL;
+    master.connect(ctx.destination);
 
     // A long soft echo, as in a quiet hall: noise that dies away, used as a reverb.
     const seconds = 3.6;
@@ -51,9 +55,9 @@ export function createAudio({ context = null } = {}) {
     wet.gain.value = 0.55;
     wet.connect(reverb).connect(master);
 
-    const music = ctx.createGain();
-    music.gain.value = 0.5; // the music sits well under the sounds of the game
-    music.connect(master);
+    const musicBus = ctx.createGain();
+    musicBus.gain.value = 0.34; // the music sits well under the sounds of the game
+    musicBus.connect(master);
     const fx = ctx.createGain();
     fx.gain.value = 0.9;
     fx.connect(master);
@@ -63,7 +67,7 @@ export function createAudio({ context = null } = {}) {
     const data = noise.getChannelData(0);
     for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
 
-    out = { master, music, fx, wet };
+    out = { master, music: musicBus, fx, wet };
   }
 
   // Called from a click, tap or key press. Safe to call every time.
@@ -89,7 +93,7 @@ export function createAudio({ context = null } = {}) {
     if (!out) return;
     const t = ctx.currentTime;
     out.master.gain.cancelScheduledValues(t);
-    out.master.gain.setTargetAtTime(muted ? 0 : 1, t, 0.08);
+    out.master.gain.setTargetAtTime(muted ? 0 : LEVEL, t, 0.08);
     // While muted the whole engine is put to sleep, so it costs nothing.
     if (muted) setTimeout(() => { if (muted && ctx.state === 'running') ctx.suspend(); }, 400);
     else if (ctx.state === 'suspended') ctx.resume();
@@ -168,7 +172,7 @@ export function createAudio({ context = null } = {}) {
         soft.frequency.value = 700;
         const g = ctx.createGain();
         g.gain.setValueAtTime(0, at);
-        g.gain.linearRampToValueAtTime(0.03, at + length * 0.4);
+        g.gain.linearRampToValueAtTime(0.04, at + length * 0.4);
         g.gain.linearRampToValueAtTime(0, at + length);
         osc.connect(soft).connect(g);
         g.connect(out.music);
@@ -184,7 +188,7 @@ export function createAudio({ context = null } = {}) {
 
   // The drone under everything: the home note and its fifth, breathing slowly.
   function drone(at) {
-    for (const [freq, level, rate] of [[73.42, 0.085, 0.05], [110, 0.045, 0.037], [146.83, 0.035, 0.061]]) {
+    for (const [freq, level, rate] of [[73.42, 0.06, 0.05], [110, 0.04, 0.037], [146.83, 0.03, 0.061]]) {
       for (const detune of [-3, 3]) {
         const osc = ctx.createOscillator();
         osc.frequency.value = freq;
@@ -213,7 +217,7 @@ export function createAudio({ context = null } = {}) {
       let step = Math.floor(rand(0, 9));
       let at = nextPluck;
       for (let i = 0; i < phrase; i++) {
-        pluck(note(step, 0), at, rand(0.05, 0.1));
+        pluck(note(step, 0), at, rand(0.09, 0.17));
         step += pick([-2, -1, 1, 2]);
         at += rand(0.32, 0.7);
       }
@@ -223,6 +227,7 @@ export function createAudio({ context = null } = {}) {
   }
 
   function startMusic() {
+    if (!music) return;
     const t = ctx.currentTime + 0.1;
     drone(t);
     nextChord = t + 1;
@@ -251,7 +256,7 @@ export function createAudio({ context = null } = {}) {
     osc.frequency.exponentialRampToValueAtTime(46, t + 0.17);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.95, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.8, t + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
     osc.connect(g).connect(out.fx);
     const s = ctx.createGain();
@@ -274,14 +279,14 @@ export function createAudio({ context = null } = {}) {
     h.filter.frequency.setValueAtTime(1800, t);
     h.filter.frequency.exponentialRampToValueAtTime(4200, t + 0.16);
     h.gain.setValueAtTime(0.0001, t);
-    h.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
+    h.gain.exponentialRampToValueAtTime(0.32, t + 0.03);
     h.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
   }
 
   // One soft note for a tile that is clicked.
   function tap() {
     if (!ready()) return;
-    pluck(note(Math.floor(rand(0, 7)), 0), ctx.currentTime, 0.11, out.fx);
+    pluck(note(Math.floor(rand(0, 7)), 0), ctx.currentTime, 0.2, out.fx);
   }
 
   // Wind chimes: a handful of small bells set swinging, each ringing at its own moment.
@@ -291,7 +296,7 @@ export function createAudio({ context = null } = {}) {
     const count = 6 + Math.floor(rand(0, 3));
     for (let i = 0; i < count; i++) {
       const f = note(Math.floor(rand(0, 7)), 2);
-      const level = rand(0.035, 0.07);
+      const level = rand(0.05, 0.1);
       const pan = rand(-0.7, 0.7);
       // A metal tube rings with overtones that are not whole multiples of its note.
       tone(f, t, { gain: level, attack: 0.004, decay: 3.2, send: 0.8, pan });
@@ -310,11 +315,11 @@ export function createAudio({ context = null } = {}) {
     low.filter.frequency.linearRampToValueAtTime(1050, t + 1.0);
     low.filter.frequency.linearRampToValueAtTime(460, t + 2.5);
     low.gain.setValueAtTime(0, t);
-    low.gain.linearRampToValueAtTime(0.2, t + 0.9);
+    low.gain.linearRampToValueAtTime(0.4, t + 0.9);
     low.gain.linearRampToValueAtTime(0, t + 2.5);
     const leaves = hiss(t, 2.6, { type: 'highpass', freq: 3600, q: 0.5 });
     leaves.gain.setValueAtTime(0, t);
-    leaves.gain.linearRampToValueAtTime(0.035, t + 1.1);
+    leaves.gain.linearRampToValueAtTime(0.06, t + 1.1);
     leaves.gain.linearRampToValueAtTime(0, t + 2.3);
   }
 
@@ -324,12 +329,12 @@ export function createAudio({ context = null } = {}) {
     const t = ctx.currentTime;
     const rush = hiss(t, 3.2, { freq: 1300, q: 0.6, send: 0.25 });
     rush.gain.setValueAtTime(0, t);
-    rush.gain.linearRampToValueAtTime(0.085, t + 0.5);
-    rush.gain.linearRampToValueAtTime(0.06, t + 2);
+    rush.gain.linearRampToValueAtTime(0.2, t + 0.5);
+    rush.gain.linearRampToValueAtTime(0.14, t + 2);
     rush.gain.linearRampToValueAtTime(0, t + 3.1);
     for (let i = 0; i < 7; i++) {
       const at = t + rand(0.1, 2.6);
-      const drip = tone(rand(700, 1500), at, { gain: rand(0.02, 0.045), attack: 0.004, decay: 0.09, send: 0.5, pan: rand(-0.5, 0.5) });
+      const drip = tone(rand(700, 1500), at, { gain: rand(0.03, 0.07), attack: 0.004, decay: 0.09, send: 0.5, pan: rand(-0.5, 0.5) });
       drip.frequency.exponentialRampToValueAtTime(drip.frequency.value * 1.5, at + 0.08);
     }
   }
@@ -345,7 +350,7 @@ export function createAudio({ context = null } = {}) {
     click.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
     const pour = hiss(t + 0.25, 1.4, { freq: 1500, q: 0.7, send: 0.2 });
     pour.gain.setValueAtTime(0, t + 0.25);
-    pour.gain.linearRampToValueAtTime(0.05, t + 0.5);
+    pour.gain.linearRampToValueAtTime(0.13, t + 0.5);
     pour.gain.linearRampToValueAtTime(0, t + 1.6);
   }
 
@@ -358,7 +363,7 @@ export function createAudio({ context = null } = {}) {
       stream = hiss(t, 0, { freq: 950, q: 0.45, to: out.music, send: 0.15 });
       stream.gain.setValueAtTime(0, t);
     }
-    if (stream) stream.gain.setTargetAtTime(on ? 0.07 : 0, t, 1.2);
+    if (stream) stream.gain.setTargetAtTime(on ? 0.11 : 0, t, 1.2);
   }
 
   const SOUNDS = { wind, water, knock };
