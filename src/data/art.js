@@ -185,6 +185,15 @@ export const ART = {
       + rock(-26, -6, 0.6, STONE_DARK) + rock(24, 18, 0.7) + tuft(-34, -6, 0.6) + tuft(34, 16, 0.6);
   },
 
+  // A little pine in a glazed pot on a low wooden stand.
+  bonsai: (look, g) =>
+    rows(g.rake, ROW_ANGLES[look]) + island(g, 0, 26, 30, 0.34) + shade(0, 28, 20)
+    + L('M-13 24V28M13 24V28', O, 4.4) + L('M-13 24V28M13 24V28', WOOD, 2.2) + R(-18, 21.5, 36, 3.6, WOOD)
+    + P('M-15 13H15L12 21.500H-12Z', '#5f8fa8') + R(-17, 10, 34, 4, '#4d7a92') + D(0, 10.6, 13, 1.6, '#5d463a') + D(-7, 10.2, 4, 1.6, MOSS)
+    + trunk('M-2 10Q-9 3 -1 -3Q7 -9 2 -17', 3.8)
+    + L('M-3 0Q-10 -1 -13 -5', O, 4.6) + L('M-3 0Q-10 -1 -13 -5', WOOD, 2.2) + L('M3 -8Q9 -8 12 -11', O, 4.6) + L('M3 -8Q9 -8 12 -11', WOOD, 2.2)
+    + G('a-sway a-slow', pad(-14, -7, 9.5, 4.8) + pad(13, -13, 10, 5) + pad(1, -22, 11.5, 6), '--d:6s'),
+
   pine: () => mound(0, 26, 26, 4, MOSS_DARK) + shade(0, 25, 20) + rock(18, 27, 0.55, STONE_DARK) + at(0, 25, pine(), ' scale(1.2)') + tuft(-24, 28, 0.6),
 
   maple: () =>

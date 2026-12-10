@@ -16,11 +16,11 @@ The garden, the tile in hand, the score and the mute setting are kept in the bro
 
 ## The deck
 
-There are 26 kinds of tile in three levels of rarity. One deck holds 9 of each common kind, 7 of each uncommon kind and 5 of each rare kind: 180 cards. It is shuffled with the browser's cryptographic random source and dealt from the top; when the last card is drawn a new deck is shuffled, so it never runs out.
+There are 27 kinds of tile, nine at each of three levels of rarity. One deck holds 8 of each common kind, 7 of each uncommon kind and 5 of each rare kind: 180 cards. It is shuffled with the browser's cryptographic random source and dealt from the top; when the last card is drawn a new deck is shuffled, so it never runs out.
 
 | Rarity | Share of the deck | Each kind | Tiles |
 |---|---|---|---|
-| Common | 40% (72 cards) | 5%, 1 draw in 20 | raked gravel, raked sand rings, rock in sand, two rocks, mossy rocks, smooth pebbles, ornamental grass, dry streambed |
+| Common | 40% (72 cards) | 4.4%, about 1 draw in 22 | raked gravel, raked sand rings, rock in sand, two rocks, mossy rocks, smooth pebbles, ornamental grass, dry streambed, bonsai tree |
 | Uncommon | 35% (63 cards) | 3.9%, about 1 draw in 26 | black pine, maple, bamboo grove, stone lantern, tsukubai basin, lily pond, pine by the pond, stone pagoda, bridge over the creek |
 | Rare | 25% (45 cards) | 2.8%, 1 draw in 36 | Buddha statue, tea house, wooden pagoda, shishi-odoshi, koi pond, waterfall, cherry blossom, neko the cat, shiba inu |
 

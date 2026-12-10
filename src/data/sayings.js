@@ -49,6 +49,12 @@ export const SAYINGS = {
     'What is meant for you will find its way.',
     'Trust the path, even when it is dry.',
   ],
+  bonsai: [
+    'Small does not mean unfinished.',
+    'A little care every day shapes a whole life.',
+    'You are being tended, even now.',
+    'Great things fit in small pots.',
+  ],
   pine: [
     'Stay green through every season.',
     'Deep roots, easy mind.',

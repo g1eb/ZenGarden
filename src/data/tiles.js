@@ -2,10 +2,10 @@
 // and a few sayings in sayings.js.
 
 // Three levels of luck. `copies` is how many cards of each kind of that rarity
-// go into one deck. With 8 common, 9 uncommon and 9 rare kinds that makes a
-// deck of 180: 40% common, 35% uncommon, 25% rare (see the table in the README).
+// go into one deck. With 9 kinds at each level that makes a deck of 180:
+// 40% common, 35% uncommon, 25% rare (see the table in the README).
 export const RARITY = {
-  common: { label: 'Common', copies: 9 },
+  common: { label: 'Common', copies: 8 },
   uncommon: { label: 'Uncommon', copies: 7 },
   rare: { label: 'Rare', copies: 5 },
 };
@@ -28,6 +28,7 @@ export const TILE_TYPES = [
   T('pebbles', 'Smooth pebbles', 'common'),
   T('grass', 'Ornamental grass', 'common', 'gravel', 'wind'),
   T('dry-stream', 'Dry streambed', 'common'),
+  T('bonsai', 'Bonsai tree', 'common', 'gravel', 'wind'),
 
   T('pine', 'Japanese black pine', 'uncommon', 'moss', 'wind'),
   T('maple', 'Japanese maple', 'uncommon', 'moss', 'wind'),
