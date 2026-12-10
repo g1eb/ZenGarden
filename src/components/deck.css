@@ -1,7 +1,7 @@
 /* ---- The deck, top right */
 
 .deck { position: absolute; top: 12px; right: 14px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px 6px; border: none; border-radius: 18px; background: none; font-family: var(--body); color: var(--paper); }
-.deck svg { display: block; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); overflow: visible; }
+.deck svg { display: block; overflow: visible; }
 .deck-top { transition: transform .18s cubic-bezier(.3, 1.6, .5, 1); }
 .deck:hover:not(.waiting) .deck-top { transform: translateY(-5px); }
 .deck:active:not(.waiting) .deck-top { transform: translateY(1px); }

@@ -14,6 +14,7 @@ export default function Deck({ waiting, onDraw }) {
       title={waiting ? 'Place your tile first' : 'Draw a tile'}
     >
       <svg viewBox="-48 -46 96 110" width="96" height="110" aria-hidden="true">
+        <ellipse cx={0} cy={50} rx={36} ry={9} fill="#06150e" opacity={0.45} />
         {/* The tiles underneath, each a little lower than the one above. */}
         {[16, 12, 8, 4].map((y) => (
           <polygon key={y} points={HEX} transform={`translate(0 ${y})`} fill="#e3d9bd" stroke="#4a4038" strokeWidth={2} strokeLinejoin="round" />
