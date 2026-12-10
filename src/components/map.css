@@ -1,0 +1,44 @@
+.garden-map { display: block; position: absolute; inset: 0; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; }
+
+/* ---- Tiles. They are scaled about their own centre, the origin of their group. */
+
+.tile-body, .tile-dust, .slot-hex, .slot-ghost { transform-box: view-box; transform-origin: 0 0; }
+.tile-body { transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+@media (hover: hover) {
+  [data-tile]:hover > .tile-body { transform: scale(1.05); }
+}
+
+/* A saved garden appearing: each tile pops up, the middle first. */
+.tile-pop { animation: tile-pop .7s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+@keyframes tile-pop { from { transform: scale(0); opacity: 0; } 40% { opacity: 1; } }
+
+/* A tile set down: it falls from above, lands a touch squashed and settles.
+   The thump is timed to the landing (see App.jsx). */
+.tile-drop { animation: tile-drop .5s cubic-bezier(.5, 0, .9, .6) backwards; }
+@keyframes tile-drop {
+  0% { transform: translateY(-46px) scale(1.28); opacity: 0; }
+  20% { opacity: 1; }
+  56% { transform: translateY(0) scale(.94); }
+  78% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+/* The puff of dust that spreads from under it as it lands. */
+.tile-dust { fill: none; stroke: #f4eedd; stroke-width: 5; stroke-linejoin: round; opacity: 0; animation: tile-dust .6s ease-out .26s; pointer-events: none; }
+@keyframes tile-dust { from { transform: scale(.9); opacity: .75; } to { transform: scale(1.35); opacity: 0; } }
+
+/* ---- Open slots: very light, see-through placeholders */
+
+.slot-hex { fill: rgba(255, 253, 240, .22); stroke: rgba(255, 253, 240, .85); stroke-width: 2.5; stroke-dasharray: 7 6; stroke-linejoin: round; animation: slot-in .35s ease-out backwards, slot-breathe 2.4s ease-in-out .35s infinite alternate; }
+@keyframes slot-in { from { transform: scale(.6); opacity: 0; } }
+@keyframes slot-breathe { from { fill-opacity: .55; } to { fill-opacity: 1.5; } }
+.slot-ghost { opacity: 0; transform: scale(.93); transition: opacity .15s; pointer-events: none; }
+@media (hover: hover) {
+  .slot:hover .slot-hex { fill: rgba(255, 253, 240, .5); stroke: #fff; }
+  .slot:hover .slot-ghost { opacity: .62; }
+  /* The preview holds still; only real tiles move. */
+  .slot-ghost [class^='a-'], .slot-ghost [class*=' a-'] { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-pop, .tile-drop, .tile-dust, .slot-hex { animation: none; }
+}
