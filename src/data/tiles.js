@@ -2,11 +2,12 @@
 // and a few sayings in sayings.js.
 
 // Three levels of luck. `copies` is how many cards of each kind of that rarity
-// go into one deck, so a common kind turns up six times as often as a rare one.
+// go into one deck. With 8 common, 9 uncommon and 9 rare kinds that makes a
+// deck of 60 in which 30% of the cards are rare (see the table in the README).
 export const RARITY = {
-  common: { label: 'Common', copies: 6 },
-  uncommon: { label: 'Uncommon', copies: 3 },
-  rare: { label: 'Rare', copies: 1 },
+  common: { label: 'Common', copies: 3 },
+  uncommon: { label: 'Uncommon', copies: 2 },
+  rare: { label: 'Rare', copies: 2 },
 };
 
 // What the tile stands on.

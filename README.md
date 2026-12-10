@@ -16,13 +16,15 @@ The garden, the tile in hand, the score and the mute setting are kept in the bro
 
 ## The deck
 
-There are 26 kinds of tile in three levels of rarity. One deck holds 6 of each common kind, 3 of each uncommon kind and 1 of each rare kind: 84 cards. It is shuffled with the browser's cryptographic random source and dealt from the top; when the last card is drawn a new deck is shuffled, so it never runs out.
+There are 26 kinds of tile in three levels of rarity. One deck holds 3 of each common kind and 2 of each uncommon and each rare kind: 60 cards. It is shuffled with the browser's cryptographic random source and dealt from the top; when the last card is drawn a new deck is shuffled, so it never runs out.
 
-| Rarity | Chance per draw | Tiles |
-|---|---|---|
-| Common | about 57% | raked gravel, raked sand rings, rock in sand, two rocks, mossy rocks, smooth pebbles, ornamental grass, dry streambed |
-| Uncommon | about 32% | black pine, maple, bamboo grove, stone lantern, tsukubai basin, lily pond, pine by the pond, stone pagoda, bridge over the creek |
-| Rare | about 11% (1.2% each) | Buddha statue, tea house, wooden pagoda, shishi-odoshi, koi pond, waterfall, cherry blossom, neko the cat, shiba inu |
+| Rarity | Share of the deck | Each kind | Tiles |
+|---|---|---|---|
+| Common | 40% (24 cards) | 5%, 1 draw in 20 | raked gravel, raked sand rings, rock in sand, two rocks, mossy rocks, smooth pebbles, ornamental grass, dry streambed |
+| Uncommon | 30% (18 cards) | 3.3%, 1 draw in 30 | black pine, maple, bamboo grove, stone lantern, tsukubai basin, lily pond, pine by the pond, stone pagoda, bridge over the creek |
+| Rare | 30% (18 cards) | 3.3%, 1 draw in 30 | Buddha statue, tea house, wooden pagoda, shishi-odoshi, koi pond, waterfall, cherry blossom, neko the cat, shiba inu |
+
+A rare kind is exactly as likely as an uncommon one; the two levels differ in name only. To change the odds, edit `copies` in `src/data/tiles.js`.
 
 ## Sound
 
