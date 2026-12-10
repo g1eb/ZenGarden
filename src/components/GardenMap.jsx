@@ -24,7 +24,7 @@ const Tile = memo(function Tile({ tile, fresh, gust }) {
     <g data-tile={keyOf(tile.q, tile.r)} transform={at(tile)} className={gust ? 'gust' : undefined}>
       {entry === 'drop' && <polygon className="tile-dust" points={DUST_HEX} />}
       <g className={`tile-body tile-${entry}`} style={{ animationDelay: `${delay}s` }}>
-        <TileArt type={tile.type} look={tile.look} clip="zg-hex" />
+        <TileArt type={tile.type} look={tile.look} />
       </g>
     </g>
   );
@@ -53,6 +53,14 @@ export default function GardenMap({ tiles, slots, hand, bounds, placed, gust, co
     controllerRef.current?.setBounds(bounds);
   }, [controllerRef, bounds]);
 
+  // The open slot under the mouse, where a preview of the tile in hand is shown.
+  const [hover, setHover] = useState(null);
+  const hoverSlot = hand && hover && slots.find((s) => keyOf(s.q, s.r) === hover);
+  const overSlot = (e) => {
+    if (e.pointerType === 'touch') return; // a finger has no hover
+    setHover(e.target.closest('[data-slot]')?.getAttribute('data-slot') || null);
+  };
+
   const border = useMemo(() => tiles.map((t) => ({ key: keyOf(t.q, t.r), transform: at(t) })), [tiles]);
 
   return (
@@ -64,7 +72,7 @@ export default function GardenMap({ tiles, slots, hand, bounds, placed, gust, co
       role="application"
       aria-label="Your zen garden. Drag to move around, scroll or pinch to zoom, plus and minus to zoom, zero to see the whole garden."
     >
-      <defs><HexClip id="zg-hex" /></defs>
+      <defs><HexClip /></defs>
       <g data-world="">
         {/* Shaded earth and a mossy bank around the garden, where WikiTown has shallows and beach. */}
         <g opacity={0.5}>
@@ -76,15 +84,19 @@ export default function GardenMap({ tiles, slots, hand, bounds, placed, gust, co
         <g>
           {border.map((b) => <polygon key={b.key} points={BORDER_HEX} transform={b.transform} fill="#6a8a4b" />)}
         </g>
-        {/* Where the tile in hand may go. Hovering one shows the tile lying there. */}
+        {/* Where the tile in hand may go. The one under the mouse shows the tile lying there. */}
         {hand && (
-          <g data-slots="">
+          <g data-slots="" onPointerOver={overSlot} onPointerLeave={() => setHover(null)}>
             {slots.map((s) => (
-              <g key={keyOf(s.q, s.r)} data-slot={keyOf(s.q, s.r)} transform={at(s)} className="slot">
+              <g key={keyOf(s.q, s.r)} data-slot={keyOf(s.q, s.r)} transform={at(s)} className={keyOf(s.q, s.r) === hover ? 'slot over' : 'slot'}>
                 <polygon className="slot-hex" points={SLOT_HEX} />
-                <g className="slot-ghost"><TileArt type={hand.type} look={hand.look} clip="zg-hex" /></g>
               </g>
             ))}
+            {hoverSlot && (
+              <g transform={at(hoverSlot)} pointerEvents="none">
+                <g className="slot-ghost"><TileArt type={hand.type} look={hand.look} /></g>
+              </g>
+            )}
           </g>
         )}
         <g data-tiles="">

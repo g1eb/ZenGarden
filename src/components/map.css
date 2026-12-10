@@ -26,19 +26,21 @@
 .tile-dust { fill: none; stroke: #f4eedd; stroke-width: 5; stroke-linejoin: round; opacity: 0; animation: tile-dust .6s ease-out .26s; pointer-events: none; }
 @keyframes tile-dust { from { transform: scale(.9); opacity: .75; } to { transform: scale(1.35); opacity: 0; } }
 
-/* ---- Open slots: very light, see-through placeholders */
+/* ---- Open slots: very light, see-through placeholders, breathing together */
 
-.slot-hex { fill: rgba(255, 253, 240, .22); stroke: rgba(255, 253, 240, .85); stroke-width: 2.5; stroke-dasharray: 7 6; stroke-linejoin: round; animation: slot-in .35s ease-out backwards, slot-breathe 2.4s ease-in-out .35s infinite alternate; }
+[data-slots] { animation: slot-breathe 2.4s ease-in-out .35s infinite alternate; }
+@keyframes slot-breathe { from { opacity: .62; } to { opacity: 1; } }
+.slot-hex { fill: rgba(255, 253, 240, .22); stroke: rgba(255, 253, 240, .85); stroke-width: 2.5; stroke-dasharray: 7 6; stroke-linejoin: round; animation: slot-in .35s ease-out backwards; }
 @keyframes slot-in { from { transform: scale(.6); opacity: 0; } }
-@keyframes slot-breathe { from { opacity: .6; } to { opacity: 1; } }
-.slot-ghost { opacity: 0; transform: scale(.93); transition: opacity .15s; pointer-events: none; }
-@media (hover: hover) {
-  .slot:hover .slot-hex { fill: rgba(255, 253, 240, .5); stroke: #fff; }
-  .slot:hover .slot-ghost { opacity: .62; }
-}
+.slot.over .slot-hex { fill: rgba(255, 253, 240, .5); stroke: #fff; }
+.slot-ghost { opacity: .62; transform: scale(.93); }
 /* The preview holds still; only real tiles move. */
 .slot-ghost [class^='a-'], .slot-ghost [class*=' a-'] { animation: none; }
 
+/* While the map is being dragged, everything on it holds still, so the
+   browser only has to move the picture, not redraw it. */
+.garden-map[data-dragging] * { animation-play-state: paused !important; }
+
 @media (prefers-reduced-motion: reduce) {
-  .tile-pop, .tile-drop, .tile-dust, .slot-hex { animation: none; }
+  .tile-pop, .tile-drop, .tile-dust, .slot-hex, [data-slots] { animation: none; }
 }
