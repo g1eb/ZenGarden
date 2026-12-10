@@ -1,0 +1,14 @@
+/* ---- Zen Points: the score, tilted and extruded so it jumps out of the header, as WikiPoints does */
+
+.zp { position: relative; flex: none; margin: -10px 0 -14px 8px; transform: rotate(-5deg); z-index: 4; white-space: nowrap; user-select: none; -webkit-user-select: none; }
+.zp-score { display: inline-flex; align-items: baseline; gap: 5px; transform-origin: 50% 65%; will-change: transform; }
+.zp-num, .zp-unit, .zp-plus { font-family: 'Chewy', 'Marker Felt', var(--display); font-weight: 400; line-height: 1; -webkit-text-stroke: 3.5px var(--ink); paint-order: stroke fill; }
+.zp-num { font-size: 50px; letter-spacing: 2px; color: var(--gold); text-shadow: 1px 1px 0 var(--ink), 2px 2px 0 var(--ink), 3px 3px 0 var(--ink), 4px 4px 0 var(--ink), 5px 5px 0 var(--ink), 6px 6px 0 var(--ink); }
+.zp-unit { font-size: 28px; letter-spacing: 1.5px; -webkit-text-stroke-width: 3px; color: #9fc56a; text-shadow: 1px 1px 0 var(--ink), 2px 2px 0 var(--ink), 3px 3px 0 var(--ink), 4px 4px 0 var(--ink); }
+.zp-plus { position: absolute; right: -6px; top: 60%; font-size: 28px; color: var(--gold); -webkit-text-stroke-width: 3px; opacity: 0; pointer-events: none; }
+
+@media (max-width: 760px) {
+  .zp { margin: -6px 0 -8px 4px; }
+  .zp-num { font-size: 36px; -webkit-text-stroke-width: 3px; text-shadow: 1px 1px 0 var(--ink), 2px 2px 0 var(--ink), 3px 3px 0 var(--ink), 4px 4px 0 var(--ink); }
+  .zp-unit { font-size: 21px; -webkit-text-stroke-width: 2.5px; text-shadow: 1px 1px 0 var(--ink), 2px 2px 0 var(--ink), 3px 3px 0 var(--ink); }
+}
