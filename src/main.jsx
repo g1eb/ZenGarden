@@ -10,6 +10,7 @@ import '@fontsource/shippori-mincho/latin-700.css';
 // The Zen Points score has a marker face of its own.
 import '@fontsource/chewy/latin-400.css';
 import './styles.css';
+import './cursor.css';
 import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(
