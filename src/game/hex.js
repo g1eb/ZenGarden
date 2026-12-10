@@ -34,6 +34,36 @@ export function openSlots(tiles) {
   return [...open.values()];
 }
 
+// Whether the tile at `key` may be picked up and moved: it has to be on the
+// edge of the garden (at least one free side), there has to be another tile to
+// set it down beside, and taking it away must not split the garden in two.
+export function canLift(tiles, key) {
+  if (tiles.length < 2) return false;
+  const rest = new Set();
+  let tile = null;
+  for (const t of tiles) {
+    if (keyOf(t.q, t.r) === key) tile = t;
+    else rest.add(keyOf(t.q, t.r));
+  }
+  if (!tile) return false;
+  if (DIRECTIONS.every(([dq, dr]) => rest.has(keyOf(tile.q + dq, tile.r + dr)))) return false; // landlocked
+  // Walk from any remaining tile to all it connects to; every tile has to be reached.
+  const start = rest.values().next().value;
+  const seen = new Set([start]);
+  const queue = [start];
+  while (queue.length) {
+    const [q, r] = queue.pop().split(',').map(Number);
+    for (const [dq, dr] of DIRECTIONS) {
+      const k = keyOf(q + dq, r + dr);
+      if (rest.has(k) && !seen.has(k)) {
+        seen.add(k);
+        queue.push(k);
+      }
+    }
+  }
+  return seen.size === rest.size;
+}
+
 // The box round the centres of the given hexes.
 export function boundsOf(hexes) {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
