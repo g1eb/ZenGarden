@@ -218,10 +218,10 @@ export default function App() {
         </div>
         <ZenPoints clickerRef={clicker} onMilestone={onMilestone} />
         <div className="header-space" />
-        <button className="btn-link" onClick={() => setAbout(true)}>About</button>
         <ShareButton getStats={getStats} />
         <MuteButton muted={muted} onToggle={toggleMute} />
         <ResetButton onReset={reset} />
+        <button className="btn-link" onClick={() => setAbout(true)}>About</button>
       </header>
 
       <main className="main">
