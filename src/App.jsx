@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createAudio } from './audio/engine.js';
+import AboutDialog from './components/AboutDialog.jsx';
 import Deck from './components/Deck.jsx';
 import Forest from './components/Forest.jsx';
 import GardenMap from './components/GardenMap.jsx';
@@ -39,6 +40,7 @@ export default function App() {
   const [saying, setSaying] = useState(null); // { text, n }
   const [placed, setPlaced] = useState(null); // key of the tile set down last
   const [gust, setGust] = useState(null); // key of the tile the wind is in
+  const [about, setAbout] = useState(false);
   const controller = useRef(null);
   const clicker = useRef(null);
   const timers = useRef({});
@@ -52,6 +54,13 @@ export default function App() {
   const bounds = useMemo(() => boundsOf([...tiles, ...slots]), [tiles, slots]);
 
   useEffect(() => saveGarden(garden), [garden]);
+
+  useEffect(() => {
+    if (!about) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setAbout(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [about]);
 
   // ---- Sound
 
@@ -176,6 +185,7 @@ export default function App() {
         </div>
         <ZenPoints clickerRef={clicker} onMilestone={onMilestone} />
         <div className="header-space" />
+        <button className="btn-link" onClick={() => setAbout(true)}>About</button>
         <ShareButton getStats={getStats} />
         <MuteButton muted={muted} onToggle={toggleMute} />
         <ResetButton onReset={reset} />
@@ -189,6 +199,7 @@ export default function App() {
         <Saying saying={saying} />
         {hand && <Hand card={hand} revealing={revealing} nudge={nudge} old={!drawn} />}
         {!hand && tiles.length < 4 && <div className="hint">Click the deck to draw a tile</div>}
+        {about && <AboutDialog onClose={() => setAbout(false)} />}
       </main>
     </div>
   );

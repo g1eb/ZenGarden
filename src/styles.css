@@ -44,11 +44,15 @@ body { background: var(--forest); overscroll-behavior: none; }
 .btn-round:focus-visible, .deck:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 @media (max-width: 760px) {
-  .header { gap: 6px; padding: 8px 10px; }
+  .header { gap: 5px; padding: 8px 8px; }
   .brand { gap: 6px; }
   .brand h1 { font-size: 19px; }
   .btn-round { width: 40px; height: 40px; }
 }
-@media (max-width: 380px) {
+@media (max-width: 480px) {
   .brand-hex { display: none; }
+}
+/* The narrowest phones have no room for the link button; the browser's own share menu still works. */
+@media (max-width: 370px) {
+  .header .share { display: none; }
 }
