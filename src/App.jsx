@@ -148,6 +148,24 @@ export default function App() {
   const liftRef = useRef(lift);
   liftRef.current = lift;
 
+  // Take a tile off the edge of the garden for good, for one set down by
+  // mistake. The same tiles that can be moved can be removed, so the garden
+  // never gets a hole in it and never falls into two pieces. Points already
+  // earned are kept.
+  const remove = (key) => {
+    const g = live.current;
+    const tile = g.tiles.find((t) => keyOf(t.q, t.r) === key);
+    if (g.hand || !tile || !canLift(g.tiles, key)) return;
+    clearTimeout(resting.current.get(key));
+    resting.current.delete(key);
+    audio.draw();
+    setSelected(null);
+    setGust(null);
+    setGarden({ ...g, tiles: g.tiles.filter((t) => t !== tile) });
+  };
+  const removeRef = useRef(remove);
+  removeRef.current = remove;
+
   // Start a tile's rest: until it is over, clicking the tile shows its saying
   // without a point. The mark on the element is what the Zen Points counter
   // looks for (see ZenPoints.jsx); a tile only just set down is not drawn yet,
@@ -189,9 +207,11 @@ export default function App() {
 
   // A tap on the map, reported by the MapController. By the time it arrives,
   // the Zen Points counter has already seen the click and scored it.
-  const onTap = useCallback(({ tile, slot, move }) => {
+  const onTap = useCallback(({ tile, slot, move, remove: gone }) => {
     const g = live.current;
-    if (move) {
+    if (gone) {
+      removeRef.current(gone);
+    } else if (move) {
       liftRef.current(move);
     } else if (slot && g.hand) {
       const [q, r] = slot.split(',').map(Number);
@@ -209,7 +229,7 @@ export default function App() {
       if (!found) return;
       audio.tap();
       stir(found, 120);
-      // A tile on the edge of the garden is offered a Move button.
+      // A tile on the edge of the garden is offered Move and Remove buttons.
       setSelected(!g.hand && canLift(g.tiles, tile) ? tile : null);
       // This click scored unless the tile was resting. Either way it now rests,
       // and until the rest is over clicking it shows the saying without a point.

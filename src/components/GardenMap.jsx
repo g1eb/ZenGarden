@@ -108,13 +108,21 @@ export default function GardenMap({ tiles, slots, hand, bounds, placed, gust, se
             return <Tile key={key} tile={t} fresh={key === placed} gust={key === gust} />;
           })}
         </g>
-        {/* The Move button over the tile just clicked, if that tile is free to be moved. */}
+        {/* Over the tile just clicked, if that tile is free to go: a Move button and, beside it, a round one that removes the tile. */}
         {selectedTile && (
-          <g data-move={selected} transform={`${at(selectedTile)} translate(0 -66)`} className="move-chip" role="button" aria-label="Move this tile">
-            <g className="move-chip-body">
-              <rect x={-47} y={-17} width={94} height={34} rx={17} />
-              <path d="M-31 0h14M-24 -7v14M-34 0l3 -3v6zM-14 0l-3 -3v6zM-24 -10l-3 3h6zM-24 10l-3 -3h6z" />
-              <text x={12} y={5.5} textAnchor="middle">Move</text>
+          <g transform={`${at(selectedTile)} translate(-21 -66)`} className="tile-actions">
+            <g data-move={selected} className="move-chip" role="button" aria-label="Move this tile">
+              <g className="chip-body">
+                <rect x={-47} y={-17} width={94} height={34} rx={17} />
+                <path d="M-31 0h14M-24 -7v14M-34 0l3 -3v6zM-14 0l-3 -3v6zM-24 -10l-3 3h6zM-24 10l-3 -3h6z" />
+                <text x={12} y={5.5} textAnchor="middle">Move</text>
+              </g>
+            </g>
+            <g data-remove={selected} transform="translate(72 0)" className="remove-chip" role="button" aria-label="Remove this tile">
+              <g className="chip-body">
+                <circle r={17} />
+                <path d="M-5.500 -5.500L5.500 5.500M5.500 -5.500L-5.500 5.500" />
+              </g>
             </g>
           </g>
         )}
