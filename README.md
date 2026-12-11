@@ -17,9 +17,9 @@ The garden, the tile in hand, the score and the mute setting are kept in the bro
 
 ## The deck
 
-There are 27 kinds of tile, and every kind is equally likely: 3.7% per draw, 1 in 27. One deck holds 2 of each kind, 54 cards. It is shuffled with the browser's cryptographic random source and dealt from the top; when the last card is drawn a new deck is shuffled, so it never runs out. Every kind therefore turns up exactly twice in each run of 54 draws.
+There are 31 kinds of tile, and every kind is equally likely: 3.2% per draw, 1 in 31. One deck holds 2 of each kind, 62 cards. It is shuffled with the browser's cryptographic random source and dealt from the top; when the last card is drawn a new deck is shuffled, so it never runs out. Every kind therefore turns up exactly twice in each run of 62 draws.
 
-The tiles: raked gravel, raked sand rings, rock in sand, two rocks, mossy rocks, smooth pebbles, ornamental grass, dry streambed, bonsai tree, black pine, maple, bamboo grove, stone lantern, tsukubai basin, lily pond, pine by the pond, stone pagoda, bridge over the creek, Buddha statue, tea house, wooden pagoda, shishi-odoshi, koi pond, waterfall, cherry blossom, neko the cat and shiba inu.
+The tiles: raked gravel, raked sand rings, rock in sand, two rocks, mossy rocks, smooth pebbles, ornamental grass, dry streambed, bonsai tree, black pine, maple, bamboo grove, stone lantern, tsukubai basin, lily pond, pine by the pond, stone pagoda, bridge over the creek, Buddha statue, tea house, wooden pagoda, shishi-odoshi, koi pond, waterfall, cherry blossom, azaleas, camellia, peonies, lotus pond, neko the cat and shiba inu.
 
 To change how many of each kind are in a deck, edit `COPIES` in `src/data/tiles.js`.
 

@@ -137,6 +137,35 @@ const koi = (body, spot) =>
   + E(0, 0, 3.3, 7.2, body)
   + D(-0.6, -1.5, 1.7, 2.3, spot) + D(0.9, 3.4, 1.2, 1.5, spot);
 
+// A dome of clipped shrub, like `mound` but with a soft highlight along the top.
+const bush = (x, y, rx, ry, f, hi) => mound(x, y, rx, ry, f) + L(`M${n(x - rx * 0.55)} ${n(y - ry * 1.45)}Q${x} ${n(y - ry * 2.05)} ${n(x + rx * 0.55)} ${n(y - ry * 1.45)}`, hi, 1.4);
+
+// Small blossoms scattered over a shrub: each spot is x, y and which of the colours it takes.
+const blossoms = (spots, cols, r = 2.5) => spots.map(([x, y, c = 0]) => D(x, y, r, r * 0.9, cols[c]) + D(x, y, r * 0.34, r * 0.3, '#f6d25a')).join('');
+
+// A camellia: a round red flower with a gold middle.
+const camellia = (x, y, r = 4, f = '#d2333d') => E(x, y, r, r, f) + D(x, y, r * 0.42, r * 0.42, '#f6d25a');
+
+// A peony in full bloom: a ruff of outer petals, a tighter ring inside, and a gold heart.
+const peony = (x, y, r, outer, inner) =>
+  [0, 60, 120, 180, 240, 300].map((a) => E(n(x + r * 0.5 * Math.cos((a * Math.PI) / 180)), n(y + r * 0.5 * Math.sin((a * Math.PI) / 180)), n(r * 0.58), n(r * 0.58), outer)).join('')
+  + [30, 102, 174, 246, 318].map((a) => D(n(x + r * 0.3 * Math.cos((a * Math.PI) / 180)), n(y + r * 0.3 * Math.sin((a * Math.PI) / 180)), n(r * 0.42), n(r * 0.42), inner)).join('')
+  + D(x, y, n(r * 0.24), n(r * 0.24), '#f6d25a');
+
+// A leaf on a stem.
+const leaf = (x, y, turn, f = '#4f8f48', k = 1) => E(x, y, n(6.5 * k), n(2.8 * k), f, `transform="rotate(${turn} ${x} ${y})"`);
+
+// A lotus flower standing on its stem at x,y: pointed petals opening like a cup.
+const lotusFlower = (x, y, k = 1) => {
+  const petal = (turn, f, len = 17) => P(`M0 0Q${n(-5.2 * k)} ${n(-len * 0.5 * k)} 0 ${n(-len * k)}Q${n(5.2 * k)} ${n(-len * 0.5 * k)} 0 0Z`, f, `transform="translate(${x} ${y}) rotate(${turn})"`);
+  return petal(-66, '#f49fbf', 14) + petal(66, '#f49fbf', 14) + petal(-36, '#f7b6cf') + petal(36, '#f7b6cf') + petal(0, '#fbd3df', 18)
+    + petal(-17, '#fde6ee', 12) + petal(17, '#fde6ee', 12) + D(x, n(y - 3.2 * k), n(2.6 * k), n(1.8 * k), '#f6d25a');
+};
+
+// A big lotus leaf lying on the water, with veins from its middle.
+const lotusLeaf = (x, y, rx, ry, f = '#4f9a5a') =>
+  E(x, y, rx, ry, f) + L([0, 60, 120, 180, 240, 300].map((a) => `M${x} ${y}L${n(x + rx * 0.78 * Math.cos((a * Math.PI) / 180))} ${n(y + ry * 0.78 * Math.sin((a * Math.PI) / 180))}`).join(''), '#3c7d49', 1);
+
 // Petals drifting down from a tree: each starts at x,y and falls with its own timing.
 const petals = (spots, col) =>
   spots.map(([x, y, delay, drift], i) =>
@@ -344,6 +373,51 @@ export const ART = {
       + [[-23, -12], [-12, -6], [12, -20], [23, -12], [-8, -32], [6, -27], [0, -13], [9, -8], [-3, -22], [16, -10]].map(([x, y]) => D(x, y, 2.1, 1.6, '#fff3f7')).join(''), '--d:7.5s')
     + petals([[-22, -2, 0, -12], [-10, 0, 1.1, 6], [2, -4, 2.3, -8], [12, -2, 3.2, 10], [22, -6, 0.6, -5], [-4, -8, 3.9, 12], [16, -8, 1.7, -10]], '#f7b6cf')
     + [[-26, 32], [-14, 36], [10, 36], [24, 31], [-2, 40], [32, 22], [-34, 22]].map(([x, y]) => D(x, y, 2.2, 1.2, '#f7b6cf')).join(''),
+
+  // Clipped azalea bushes in full flower: one magenta, one pink, one white.
+  azalea: () =>
+    mound(0, 29, 34, 4, MOSS_DARK) + shade(0, 27, 30)
+    + G('a-sway a-slow', bush(4, 12, 21, 12.5, '#3f7a45', '#5b9a5a')
+      + blossoms([[-9, 2], [-2, -6, 1], [5, -9], [12, -5, 1], [17, 2], [-13, 8, 1], [-4, 3], [3, -2, 1], [10, 3], [0, 9, 1], [-8, -3], [14, 9, 1], [7, 8]], ['#d93a86', '#ee6aa6']), '--d:7s')
+    + G('a-sway a-slow', bush(-19, 26, 19, 10.5, '#468348', '#62a35f')
+      + blossoms([[-30, 20], [-24, 13, 1], [-17, 9], [-10, 13, 1], [-6, 20], [-20, 18, 1], [-13, 21], [-27, 24, 1], [-16, 14, 1], [-9, 24]], ['#f58fb8', '#fbc4d9']), '--d:6.2s;--delay:-2s')
+    + G('a-sway a-slow', bush(20, 27, 17, 9, '#3f7a45', '#5b9a5a')
+      + blossoms([[10, 22], [15, 15, 1], [21, 12], [27, 16, 1], [31, 22], [19, 20, 1], [25, 22], [13, 25, 1], [22, 17]], ['#fff6f9', '#f9d0df']), '--d:6.6s;--delay:-4s')
+    + rock(-1, 33, 0.5, STONE_DARK) + tuft(37, 28, 0.55) + tuft(-38, 26, 0.5),
+
+  // A camellia: dark glossy leaves, red flowers, and a few that have dropped whole onto the moss.
+  camellia: () =>
+    mound(0, 28, 28, 4, MOSS_DARK) + shade(0, 27, 22)
+    + trunk('M0 27Q-3 18 0 8', 4.2, '#5d463a')
+    + G('a-sway a-slow', E(-13, -1, 14, 12, '#2c5a3a') + E(13, -5, 14, 12, '#2c5a3a') + E(0, -19, 15, 12, '#35683f') + E(0, 3, 14, 10, '#2c5a3a')
+      + L('M-20 -6Q-14 -11 -8 -8M6 -12Q13 -16 20 -11M-7 -26Q0 -30 7 -26M-6 1Q0 -3 6 1', '#4f8a57', 1.4)
+      + camellia(-16, 2) + camellia(-5, -8, 4.4) + camellia(10, -1) + camellia(17, -10, 3.6) + camellia(3, -22, 4.2) + camellia(-10, -19, 3.4) + camellia(2, 7, 3.6), '--d:7s')
+    + camellia(-20, 30, 3.4) + camellia(15, 32, 3.2) + camellia(26, 27, 2.8, '#e0525a') + tuft(-34, 26, 0.5) + rock(33, 20, 0.45, STONE),
+
+  // Peonies: three heavy blooms nodding on their stems.
+  peony: () => {
+    const stem = (d) => L(d, O, 3.6) + L(d, '#4f8f48', 1.8);
+    return mound(0, 28, 30, 4, MOSS_DARK) + shade(0, 27, 24)
+      + G('a-sway', stem('M-3 27Q-10 14 -17 2') + leaf(-9, 16, 35) + leaf(-15, 10, -30, '#5a9c50') + peony(-18, -4, 11, '#ef7fa3', '#f8b3c8'), '--d:4.6s;--turn:2.2deg')
+      + G('a-sway', stem('M3 27Q10 12 17 -4') + leaf(9, 16, -35) + leaf(16, 6, 30, '#5a9c50') + peony(18, -10, 10, '#fff1f5', '#fbd3df'), '--d:5.2s;--delay:-1.5s;--turn:2.2deg')
+      + G('a-sway', stem('M0 27Q-1 4 0 -18') + leaf(-5, 8, 40, '#5a9c50') + leaf(5, 2, -40) + peony(0, -24, 12.5, '#dc4f7d', '#ef86a8'), '--d:5.8s;--delay:-3s;--turn:1.8deg')
+      + leaf(-12, 26, 10, '#4f8f48', 1.2) + leaf(12, 26, -10, '#5a9c50', 1.2)
+      + D(-27, 31, 2.2, 1.3, '#ef7fa3') + D(24, 32, 2.2, 1.3, '#dc4f7d') + tuft(36, 26, 0.5);
+  },
+
+  // A lotus pond: broad leaves on the water and pink flowers standing above them.
+  lotus: () =>
+    pond('M-42 6Q-42 -14 -14 -18Q16 -22 34 -10Q46 0 40 14Q32 30 2 30Q-38 30 -42 6Z')
+    + ripple(24, -2, 6, -1) + ripple(-30, 16, 6, -2.2)
+    + G('a-bob', lotusLeaf(-22, 2, 13, 7), '--d:5s')
+    + G('a-bob', lotusLeaf(16, 14, 15, 8, '#5aa765'), '--d:5.6s;--delay:-2s')
+    + G('a-bob', lotusLeaf(18, -8, 10, 5.5), '--d:4.8s;--delay:-1s')
+    + G('a-bob', lotusLeaf(-8, 20, 9, 5, '#5aa765'), '--d:5.2s;--delay:-3s')
+    + G('a-sway', L('M-6 12Q-7 2 -6 -6', O, 3.4) + L('M-6 12Q-7 2 -6 -6', '#4f8f48', 1.7) + lotusFlower(-6, -6, 1.15), '--d:5.4s;--turn:2deg')
+    + G('a-sway', L('M28 8Q29 2 28 -4', O, 3.2) + L('M28 8Q29 2 28 -4', '#4f8f48', 1.6) + lotusFlower(28, -4, 0.8), '--d:4.6s;--delay:-2s;--turn:2.4deg')
+    // a bud, and a seed pod left from an earlier flower
+    + L('M-28 -4V-14', O, 3) + L('M-28 -4V-14', '#4f8f48', 1.5) + P('M-28 -13Q-32 -19 -28 -25Q-24 -19 -28 -13Z', '#f49fbf')
+    + rock(-37, 27, 0.55, STONE_DARK, true) + tuft(37, 27, 0.6) + fern(8, -31, 0.6),
 
   // A calico cat with a bobbed tail, sitting on a stepping stone with her eyes shut.
   neko: (look, g) => {

@@ -43,6 +43,10 @@ export const TILE_TYPES = [
   T('koi', 'Koi pond', 'moss', 'water'),
   T('waterfall', 'Waterfall', 'moss', 'water'),
   T('cherry', 'Cherry blossom', 'moss', 'wind'),
+  T('azalea', 'Azaleas in bloom', 'moss', 'wind'),
+  T('camellia', 'Camellia', 'moss', 'wind'),
+  T('peony', 'Peonies', 'moss', 'wind'),
+  T('lotus', 'Lotus pond', 'moss', 'water'),
   T('neko', 'Neko the cat', 'gravel', 'mew'),
   T('shiba', 'Shiba Inu', 'moss', 'woof'),
 ];

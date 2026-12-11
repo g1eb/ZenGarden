@@ -151,6 +151,30 @@ export const SAYINGS = {
     'This moment is brief and lovely, and so are you.',
     'Today a little luck is falling your way.',
   ],
+  azalea: [
+    'Go ahead and bloom all at once.',
+    'You bring colour to wherever you are planted.',
+    'A little brightness is never too much.',
+    'Spring keeps its promises, and so do you.',
+  ],
+  camellia: [
+    'You bloom even in the cold months.',
+    'Grace is strength that stayed gentle.',
+    'Something lovely is opening for you, right on time.',
+    'Quiet beauty is still beauty.',
+  ],
+  peony: [
+    'Take up space. You were made to unfold.',
+    'Good fortune likes the look of you.',
+    'Open slowly, then all the way.',
+    'You are allowed to be a little extravagant today.',
+  ],
+  lotus: [
+    'You rise clean out of whatever you came through.',
+    'Still water, open heart.',
+    'The mud was only ever the beginning.',
+    'Unfold one petal at a time.',
+  ],
   neko: [
     'Find the sunny spot and stay in it a while.',
     'Luck has curled up beside you today.',
