@@ -1,5 +1,7 @@
 # Zen Garden
 
+[![Zen Garden: Take a peaceful break and create your own zen garden.](public/social-preview.png)](https://zen-garden.app/)
+
 A small meditative game for [zen-garden.app](https://zen-garden.app/). You start with one tile of raked sand in a dense Japanese forest. Click the deck to draw a tile, set it down next to the garden, and read the saying that comes with it. There is no way to lose.
 
 ## How it plays
