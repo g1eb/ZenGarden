@@ -207,7 +207,7 @@ export default function App() {
 
   // A tap on the map, reported by the MapController. By the time it arrives,
   // the Zen Points counter has already seen the click and scored it.
-  const onTap = useCallback(({ tile, slot, move, remove: gone }) => {
+  const onTap = useCallback(({ tile, slot, move, remove: gone, x, y }) => {
     const g = live.current;
     if (gone) {
       removeRef.current(gone);
@@ -235,7 +235,12 @@ export default function App() {
       // and until the rest is over clicking it shows the saying without a point.
       if (!resting.current.has(tile)) restRef.current(tile);
     } else if (g.hand) {
-      letGoRef.current(); // a tap on the forest lets go of the tile in hand
+      // A tap on the forest lets go of the tile in hand, but not a tap on the
+      // tile's own card. Clicks pass through the card to the map (so a slot
+      // behind it can still be used), which is why the map hears this one at all.
+      const card = document.querySelector('.hand-card')?.getBoundingClientRect();
+      const onCard = card && x >= card.left && x <= card.right && y >= card.top && y <= card.bottom;
+      if (!onCard) letGoRef.current();
     } else {
       setSelected(null); // a tap on the forest puts the Move button away
     }
